@@ -41,6 +41,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+body.loader-active {
+  overflow: hidden;
+}
+
 body,
 a,
 button {
@@ -99,19 +103,137 @@ button {
   box-shadow: 0 0 0 6px rgba(80, 108, 246, 0.05);
 }
 
-.page-reveal {
+.dimana-loader {
   position: fixed;
   inset: 0;
-  z-index: 180;
+  z-index: 300;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  pointer-events: none;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(134, 216, 255, 0.34), transparent 29%),
+    linear-gradient(145deg, #fbfdff, #f2f8ff);
 }
 
-.page-reveal span {
-  display: block;
+.loader-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.6;
+  background-image:
+    linear-gradient(rgba(80, 108, 246, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(80, 108, 246, 0.05) 1px, transparent 1px);
+  background-size: 76px 76px;
+  mask-image: radial-gradient(circle at center, #000 0%, transparent 68%);
+}
+
+.loader-stage {
+  position: relative;
+  width: min(620px, calc(100vw - 40px));
+  min-height: 470px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+}
+
+.loader-glow {
+  position: absolute;
+  z-index: -3;
+  width: 360px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(80, 108, 246, 0.28);
+  filter: blur(75px);
+}
+
+.loader-orbit {
+  position: absolute;
+  z-index: -1;
+  border: 1px solid rgba(80, 108, 246, 0.22);
+  border-radius: 50%;
+}
+
+.loader-orbit-main {
+  width: min(520px, 86vw);
+  aspect-ratio: 1.95;
+  transform: rotate(-18deg);
+}
+
+.loader-orbit-secondary {
+  width: min(390px, 68vw);
+  aspect-ratio: 1;
+}
+
+.loader-orbit-main span {
+  position: absolute;
+  left: 16%;
+  top: 4%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
   background: var(--blue);
-  border-right: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 0 0 8px rgba(80, 108, 246, 0.08),
+    0 0 24px rgba(80, 108, 246, 0.62);
+}
+
+.loader-mark {
+  position: relative;
+  width: min(390px, 78vw);
+  height: 240px;
+  overflow: hidden;
+}
+
+.loader-logo-reveal {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+}
+
+.loader-logo-reveal img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(1.55);
+}
+
+.loader-shine {
+  position: absolute;
+  inset: -40% auto -40% -30%;
+  width: 34%;
+  transform: rotate(17deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.88), transparent);
+  filter: blur(3px);
+  mix-blend-mode: screen;
+}
+
+.loader-caption {
+  margin: -18px 0 20px;
+  color: var(--blue-deep);
+  font-size: 10px;
+  font-weight: 780;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.loader-progress {
+  width: min(230px, 58vw);
+  height: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(80, 108, 246, 0.12);
+}
+
+.loader-progress span {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--blue), var(--sky));
+  box-shadow: 0 0 16px rgba(80, 108, 246, 0.45);
+  transform-origin: left center;
 }
 
 .ambient {

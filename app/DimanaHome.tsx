@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Lenis from "lenis";
 import {
+  AnimatePresence,
   motion,
   useMotionValue,
   useReducedMotion,
@@ -198,6 +199,7 @@ function ProjectImage({
 }
 
 export function DimanaHome() {
+  const [isLoading, setIsLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const reducedMotion = useReducedMotion();
   const cursorX = useMotionValue(-100);
@@ -208,6 +210,26 @@ export function DimanaHome() {
   const heroY = useTransform(scrollY, [0, 820], [0, 150]);
   const heroRotate = useTransform(scrollY, [0, 820], [0, 12]);
   const progress = useSpring(scrollYProgress, { stiffness: 100, damping: 26 });
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setIsLoading(false);
+      return;
+    }
+
+    document.body.classList.add("loader-active");
+    const finishTimer = window.setTimeout(() => setIsLoading(false), 1650);
+    const unlockTimer = window.setTimeout(
+      () => document.body.classList.remove("loader-active"),
+      2350,
+    );
+
+    return () => {
+      window.clearTimeout(finishTimer);
+      window.clearTimeout(unlockTimer);
+      document.body.classList.remove("loader-active");
+    };
+  }, [reducedMotion]);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -243,28 +265,99 @@ export function DimanaHome() {
 
   return (
     <main>
-      {!reducedMotion && (
-        <>
+      <AnimatePresence>
+        {isLoading && !reducedMotion && (
           <motion.div
-            className="cursor-dot"
-            aria-hidden="true"
-            style={{ x: cursorSpringX, y: cursorSpringY }}
-          />
-          <div className="page-reveal" aria-hidden="true">
-            {[0, 1, 2].map((panel) => (
-              <motion.span
-                key={panel}
-                initial={{ y: 0 }}
-                animate={{ y: "-102%" }}
-                transition={{
-                  duration: 1.05,
-                  delay: 0.1 + panel * 0.08,
-                  ease: [0.76, 0, 0.24, 1],
-                }}
+            className="dimana-loader"
+            role="status"
+            aria-label="Caricamento DIMANA"
+            initial={{ opacity: 1, clipPath: "circle(150% at 50% 50%)" }}
+            exit={{
+              opacity: 0,
+              clipPath: "circle(0% at 50% 50%)",
+              filter: "blur(14px)",
+            }}
+            transition={{ duration: 0.72, ease: [0.76, 0, 0.24, 1] }}
+          >
+            <div className="loader-grid" aria-hidden="true" />
+            <div className="loader-stage">
+              <motion.div
+                className="loader-glow"
+                aria-hidden="true"
+                animate={{ scale: [0.8, 1.12, 0.9], opacity: [0.18, 0.42, 0.24] }}
+                transition={{ duration: 1.65, ease: "easeInOut" }}
               />
-            ))}
-          </div>
-        </>
+              <motion.div
+                className="loader-orbit loader-orbit-main"
+                aria-hidden="true"
+                initial={{ opacity: 0, scale: 0.72, rotate: -35 }}
+                animate={{ opacity: 1, scale: 1, rotate: 18 }}
+                transition={{ duration: 1.25, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <span />
+              </motion.div>
+              <motion.div
+                className="loader-orbit loader-orbit-secondary"
+                aria-hidden="true"
+                initial={{ opacity: 0, scale: 0.62, rotate: 55 }}
+                animate={{ opacity: 0.75, scale: 1, rotate: 5 }}
+                transition={{ duration: 1.4, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              />
+              <motion.div
+                className="loader-mark"
+                initial={{ opacity: 0, y: 24, scale: 0.94 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.85, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <motion.div
+                  className="loader-logo-reveal"
+                  initial={{ clipPath: "inset(0 100% 0 0)" }}
+                  animate={{ clipPath: "inset(0 0% 0 0)" }}
+                  transition={{ duration: 0.95, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <Image
+                    src="/dimana-logo.png"
+                    alt="DIMANA Digital Creations"
+                    width={1280}
+                    height={1280}
+                    priority
+                    unoptimized
+                  />
+                </motion.div>
+                <motion.span
+                  className="loader-shine"
+                  aria-hidden="true"
+                  initial={{ x: "-170%" }}
+                  animate={{ x: "210%" }}
+                  transition={{ duration: 1.05, delay: 0.42, ease: [0.65, 0, 0.35, 1] }}
+                />
+              </motion.div>
+              <motion.p
+                className="loader-caption"
+                initial={{ opacity: 0, y: 9 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.72 }}
+              >
+                Digital creations · Puglia
+              </motion.p>
+              <div className="loader-progress" aria-hidden="true">
+                <motion.span
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 1.42, delay: 0.16, ease: [0.65, 0, 0.35, 1] }}
+                />
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {!reducedMotion && (
+        <motion.div
+          className="cursor-dot"
+          aria-hidden="true"
+          style={{ x: cursorSpringX, y: cursorSpringY }}
+        />
       )}
 
       <motion.div className="scroll-progress" style={{ scaleX: progress }} />
