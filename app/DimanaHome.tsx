@@ -185,7 +185,13 @@ function ProjectImage({
 }) {
   return (
     <div className={`project-image ${className}`}>
-      <Image src={src} alt={alt} fill sizes="(max-width: 800px) 100vw, 50vw" />
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes="(max-width: 800px) 100vw, 50vw"
+        unoptimized
+      />
       <div className="project-image-shade" />
     </div>
   );
@@ -292,6 +298,7 @@ export function DimanaHome() {
             width={1280}
             height={1280}
             priority
+            unoptimized
           />
         </a>
 
@@ -706,7 +713,13 @@ export function DimanaHome() {
 
       <footer className="site-footer shell">
         <a href="#top" className="footer-brand" aria-label="DIMANA — torna all’inizio">
-          <Image src="/dimana-logo.png" alt="DIMANA" width={1280} height={1280} />
+          <Image
+            src="/dimana-logo.png"
+            alt="DIMANA"
+            width={1280}
+            height={1280}
+            unoptimized
+          />
         </a>
         <p>Tre competenze. Radici pugliesi. Una direzione digitale.</p>
         <div className="footer-links">
