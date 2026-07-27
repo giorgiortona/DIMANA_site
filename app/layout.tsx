@@ -25,8 +25,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Tre competenze, una direzione: soluzioni digitali su misura per le attività pugliesi.",
     icons: {
-      icon: "/dimana-logo.png",
-      shortcut: "/dimana-logo.png",
+      icon: "/dimana-icon.png",
+      shortcut: "/dimana-icon.png",
+      apple: "/dimana-icon.png",
     },
     openGraph: {
       title: "DIMANA — Idee locali. Impatto digitale.",

@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import Lenis from "lenis";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   AnimatePresence,
   motion,
@@ -9,8 +11,10 @@ import {
   useReducedMotion,
   useScroll,
   useSpring,
-  useTransform,
 } from "motion/react";
+import { DURATION, EASE, EASE_CSS, EASE_WIPE } from "./motion-config";
+
+gsap.registerPlugin(ScrollTrigger);
 import {
   ArrowDown,
   ArrowUpRight,
@@ -19,7 +23,6 @@ import {
   Check,
   Code2,
   Menu,
-  MousePointer2,
   Scale,
   Sparkles,
   X,
@@ -28,8 +31,10 @@ import {
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
   useEffect,
+  useRef,
   useState,
 } from "react";
+import { AuroraBackground } from "./AuroraBackground";
 
 const instagramUrl = "https://www.instagram.com/dimana.digitalcreations/";
 
@@ -128,7 +133,7 @@ function Reveal({
       }
       whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.85, delay, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: DURATION.slow * 0.8, delay, ease: EASE_CSS }}
     >
       {children}
     </motion.div>
@@ -198,38 +203,126 @@ function ProjectImage({
   );
 }
 
+// Segnaposto: verranno sostituiti dalle foto vere dei progetti.
+const showcaseRows = [
+  [1, 2, 3, 4, 5, 6],
+  [7, 8, 9, 10, 11, 12],
+].map((row) => row.map((n) => `/showcase/placeholder-${String(n).padStart(2, "0")}.jpg`));
+
+/**
+ * Nastro di immagini che scorre in continuo. L'animazione è pura CSS su
+ * transform: non dipende dallo scroll né dal cursore, e non si ferma mai.
+ * Il contenuto è duplicato e il ciclo trasla di metà nastro, così la ripresa
+ * è invisibile.
+ */
+function Marquee({
+  images,
+  reverse = false,
+  duration,
+  still = false,
+}: {
+  images: string[];
+  reverse?: boolean;
+  duration: number;
+  still?: boolean;
+}) {
+  return (
+    <div className="marquee" aria-hidden="true">
+      <div
+        className={`marquee-track${reverse ? " marquee-reverse" : ""}${
+          still ? " marquee-still" : ""
+        }`}
+        style={still ? undefined : { animationDuration: `${duration}s` }}
+      >
+        {[...images, ...images].map((src, index) => (
+          <div className="marquee-item" key={`${src}-${index}`}>
+            <Image src={src} alt="" width={900} height={675} unoptimized />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const heroIntro = (delay: number) => ({
+  hidden: { opacity: 0, y: 36, filter: "blur(10px)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: { delay, duration: DURATION.slow, ease: EASE_CSS },
+  },
+});
+
 export function DimanaHome() {
   const [isLoading, setIsLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [onDark, setOnDark] = useState(true);
   const reducedMotion = useReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
   const cursorSpringX = useSpring(cursorX, { stiffness: 520, damping: 38 });
   const cursorSpringY = useSpring(cursorY, { stiffness: 520, damping: 38 });
-  const { scrollY, scrollYProgress } = useScroll();
-  const heroY = useTransform(scrollY, [0, 820], [0, 150]);
-  const heroRotate = useTransform(scrollY, [0, 820], [0, 12]);
+  const { scrollYProgress } = useScroll();
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
   const progress = useSpring(scrollYProgress, { stiffness: 100, damping: 26 });
 
+  // Con reduced motion il loader non viene mai montato, quindi l'hero non
+  // deve restare in attesa della sua uscita.
+  const loaderVisible = isLoading && !reducedMotion;
+
   useEffect(() => {
-    if (reducedMotion) {
-      setIsLoading(false);
-      return;
-    }
+    if (reducedMotion) return;
 
     document.body.classList.add("loader-active");
-    const finishTimer = window.setTimeout(() => setIsLoading(false), 1650);
-    const unlockTimer = window.setTimeout(
-      () => document.body.classList.remove("loader-active"),
-      2350,
-    );
+    // Durata fissa: il loader dà il tono, non misura il caricamento reale.
+    const finish = window.setTimeout(() => setIsLoading(false), 2750);
 
     return () => {
-      window.clearTimeout(finishTimer);
-      window.clearTimeout(unlockTimer);
+      window.clearTimeout(finish);
       document.body.classList.remove("loader-active");
     };
   }, [reducedMotion]);
+
+  useEffect(() => {
+    const targets = Array.from(document.querySelectorAll("[data-dark]"));
+    if (!targets.length) return;
+
+    let observer: IntersectionObserver | null = null;
+    const under = new Set<Element>();
+
+    // L'header non ha fondo: guarda cosa gli passa sotto e cambia livrea.
+    // La "radice" è una striscia alta quanto l'header, in cima allo schermo.
+    const watch = () => {
+      observer?.disconnect();
+      under.clear();
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) under.add(entry.target);
+            else under.delete(entry.target);
+          });
+          setOnDark(under.size > 0);
+        },
+        {
+          rootMargin: `0px 0px ${-Math.max(0, window.innerHeight - 56)}px 0px`,
+          threshold: 0,
+        },
+      );
+      targets.forEach((target) => observer?.observe(target));
+    };
+
+    watch();
+    window.addEventListener("resize", watch);
+    return () => {
+      window.removeEventListener("resize", watch);
+      observer?.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -240,17 +333,105 @@ export function DimanaHome() {
       wheelMultiplier: 0.9,
       touchMultiplier: 1.1,
     });
-    let frame = 0;
-    const animate = (time: number) => {
-      lenis.raf(time);
-      frame = requestAnimationFrame(animate);
+    lenis.on("scroll", ScrollTrigger.update);
+    const raf = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(raf);
+    gsap.ticker.lagSmoothing(0);
+
+    const onAnchorClick = (event: Event) => {
+      const anchor = (event.target as Element | null)?.closest?.(
+        'a[href^="#"]',
+      ) as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const target = document.querySelector(anchor.getAttribute("href") ?? "");
+      if (!target) return;
+      event.preventDefault();
+      lenis.scrollTo(target as HTMLElement, { offset: -100 });
     };
-    frame = requestAnimationFrame(animate);
+    document.addEventListener("click", onAnchorClick);
 
     return () => {
-      cancelAnimationFrame(frame);
+      document.removeEventListener("click", onAnchorClick);
+      gsap.ticker.remove(raf);
       lenis.destroy();
     };
+  }, [reducedMotion]);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+
+      mm.add("(min-width: 981px)", () => {
+        // Manifesto: sezione pinnata, righe legate allo scroll (scrub).
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: ".manifesto-section",
+              start: "top top",
+              end: "+=1600",
+              pin: true,
+              scrub: 1,
+            },
+          })
+          .from(".manifesto-line", {
+            yPercent: 140,
+            opacity: 0,
+            stagger: 0.35,
+            ease: "none",
+          })
+          .to({}, { duration: 0.4 });
+      });
+
+      mm.add("(max-width: 980px)", () => {
+        // Su mobile niente pin: reveal a cascata, più leggero.
+        gsap.from(".manifesto-line", {
+          y: 60,
+          opacity: 0,
+          stagger: 0.12,
+          duration: DURATION.slow,
+          ease: EASE,
+          scrollTrigger: { trigger: ".manifesto-lines", start: "top 82%" },
+        });
+      });
+
+      // Linea del metodo che si disegna seguendo lo scroll.
+      gsap.fromTo(
+        ".process-line",
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".process-list",
+            start: "top 78%",
+            end: "bottom 42%",
+            scrub: true,
+          },
+        },
+      );
+
+      // CTA finale: entra in scena con uno zoom scrubbato.
+      gsap.fromTo(
+        ".final-cta-inner",
+        { scale: 0.92, opacity: 0.4, y: 60 },
+        {
+          scale: 1,
+          opacity: 1,
+          y: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".final-cta",
+            start: "top 92%",
+            end: "top 38%",
+            scrub: true,
+          },
+        },
+      );
+    });
+
+    return () => ctx.revert();
   }, [reducedMotion]);
 
   useEffect(() => {
@@ -265,59 +446,87 @@ export function DimanaHome() {
 
   return (
     <main>
-      <AnimatePresence>
-        {isLoading && !reducedMotion && (
+      <AnimatePresence
+        onExitComplete={() => {
+          document.body.classList.remove("loader-active");
+          ScrollTrigger.refresh();
+        }}
+      >
+        {loaderVisible && (
           <motion.div
             className="dimana-loader"
             role="status"
             aria-label="Caricamento DIMANA"
-            initial={{ opacity: 1, clipPath: "circle(150% at 50% 50%)" }}
-            exit={{
-              opacity: 0,
-              clipPath: "circle(0% at 50% 50%)",
-              filter: "blur(14px)",
-            }}
-            transition={{ duration: 0.72, ease: [0.76, 0, 0.24, 1] }}
+            initial={{ y: 0 }}
+            exit={{ y: "-100%" }}
+            transition={{ duration: 1, ease: EASE_WIPE }}
           >
             <div className="loader-grid" aria-hidden="true" />
             <div className="loader-stage">
               <motion.div
                 className="loader-glow"
                 aria-hidden="true"
-                animate={{ scale: [0.8, 1.12, 0.9], opacity: [0.18, 0.42, 0.24] }}
-                transition={{ duration: 1.65, ease: "easeInOut" }}
+                animate={{ scale: [0.85, 1.1, 0.95], opacity: [0.14, 0.34, 0.2] }}
+                transition={{ duration: 2.6, ease: "easeInOut" }}
               />
-              <motion.div
-                className="loader-orbit loader-orbit-main"
-                aria-hidden="true"
-                initial={{ opacity: 0, scale: 0.72, rotate: -35 }}
-                animate={{ opacity: 1, scale: 1, rotate: 18 }}
-                transition={{ duration: 1.25, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <span />
-              </motion.div>
-              <motion.div
-                className="loader-orbit loader-orbit-secondary"
-                aria-hidden="true"
-                initial={{ opacity: 0, scale: 0.62, rotate: 55 }}
-                animate={{ opacity: 0.75, scale: 1, rotate: 5 }}
-                transition={{ duration: 1.4, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              />
-              <motion.div
-                className="loader-mark"
-                initial={{ opacity: 0, y: 24, scale: 0.94 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.85, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-              >
+              <div className="loader-mark" aria-hidden="true">
+                {/* Wordmark e stella sono due ritagli dello stesso logo: insieme
+                    ricompongono l'originale al pixel. Il wordmark entra a pezzi
+                    (D, poi "mana"), la stella si forma dopo, dal proprio centro. */}
                 <motion.div
-                  className="loader-logo-reveal"
-                  initial={{ clipPath: "inset(0 100% 0 0)" }}
-                  animate={{ clipPath: "inset(0 0% 0 0)" }}
-                  transition={{ duration: 0.95, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  className="logo-layer logo-layer-d"
+                  initial={{ opacity: 0, x: -34 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.9, delay: 0.2, ease: EASE_CSS }}
                 >
                   <Image
-                    src="/dimana-logo.png"
-                    alt="DIMANA Digital Creations"
+                    src="/dimana-wordmark.png"
+                    alt=""
+                    width={1280}
+                    height={1280}
+                    priority
+                    unoptimized
+                  />
+                </motion.div>
+                <motion.div
+                  className="logo-layer logo-layer-mana"
+                  initial={{ opacity: 0, x: 34 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.9, delay: 0.35, ease: EASE_CSS }}
+                >
+                  <Image
+                    src="/dimana-wordmark.png"
+                    alt=""
+                    width={1280}
+                    height={1280}
+                    priority
+                    unoptimized
+                  />
+                </motion.div>
+                <motion.div
+                  className="logo-layer logo-layer-payoff"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.8, delay: 1.75, ease: EASE_CSS }}
+                >
+                  <Image
+                    src="/dimana-wordmark.png"
+                    alt=""
+                    width={1280}
+                    height={1280}
+                    priority
+                    unoptimized
+                  />
+                </motion.div>
+                <motion.div
+                  className="logo-layer logo-layer-star"
+                  initial={{ opacity: 0, scale: 0.34, rotate: -65 }}
+                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                  transition={{ duration: 1.5, delay: 1.05, ease: EASE_CSS }}
+                >
+                  <Image
+                    src="/dimana-star.png"
+                    alt=""
                     width={1280}
                     height={1280}
                     priority
@@ -325,18 +534,17 @@ export function DimanaHome() {
                   />
                 </motion.div>
                 <motion.span
-                  className="loader-shine"
-                  aria-hidden="true"
-                  initial={{ x: "-170%" }}
-                  animate={{ x: "210%" }}
-                  transition={{ duration: 1.05, delay: 0.42, ease: [0.65, 0, 0.35, 1] }}
+                  className="star-flash"
+                  initial={{ opacity: 0, scale: 0.3 }}
+                  animate={{ opacity: [0, 0.7, 0], scale: [0.3, 1.35, 1.8] }}
+                  transition={{ duration: 1.5, delay: 1.05, ease: "easeOut" }}
                 />
-              </motion.div>
+              </div>
               <motion.p
                 className="loader-caption"
                 initial={{ opacity: 0, y: 9 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.72 }}
+                transition={{ duration: 0.7, delay: 1.95, ease: EASE_CSS }}
               >
                 Digital creations · Puglia
               </motion.p>
@@ -344,7 +552,7 @@ export function DimanaHome() {
                 <motion.span
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
-                  transition={{ duration: 1.42, delay: 0.16, ease: [0.65, 0, 0.35, 1] }}
+                  transition={{ duration: 2.55, ease: [0.4, 0, 0.2, 1] }}
                 />
               </div>
             </div>
@@ -383,13 +591,13 @@ export function DimanaHome() {
         ))}
       </div>
 
-      <header className="site-header">
+      <header className={`site-header ${onDark ? "site-header-dark" : ""}`}>
         <a href="#top" className="brand" aria-label="DIMANA — torna all’inizio">
           <Image
-            src="/dimana-logo.png"
+            src="/dimana-logo-mark.png"
             alt="DIMANA Digital Creations"
-            width={1280}
-            height={1280}
+            width={1052}
+            height={540}
             priority
             unoptimized
           />
@@ -435,104 +643,72 @@ export function DimanaHome() {
         </motion.div>
       </header>
 
-      <section className="hero shell" id="top">
-        <div className="hero-copy">
+      <section className="hero" id="top" ref={heroRef} data-dark>
+        <AuroraBackground progress={heroProgress} reducedMotion={!!reducedMotion} />
+        <div className="hero-grain" aria-hidden="true" />
+        <div className="hero-fade" aria-hidden="true" />
+        <div className="hero-inner">
+          <div className="hero-copy shell">
+            <motion.div
+              className="eyebrow"
+              variants={heroIntro(0.35)}
+              initial={reducedMotion ? false : "hidden"}
+              animate={loaderVisible ? "hidden" : "visible"}
+            >
+              Digital creations · Puglia
+            </motion.div>
+            <motion.h1
+              variants={heroIntro(0.45)}
+              initial={reducedMotion ? false : "hidden"}
+              animate={loaderVisible ? "hidden" : "visible"}
+            >
+              Idee locali.
+              <span>Impatto digitale.</span>
+            </motion.h1>
+            <motion.p
+              variants={heroIntro(0.62)}
+              initial={reducedMotion ? false : "hidden"}
+              animate={loaderVisible ? "hidden" : "visible"}
+            >
+              Siti, identità e strumenti digitali su misura per le attività pugliesi.
+              Un ingegnere, un giurista e un economista: tre prospettive, una sola
+              direzione.
+            </motion.p>
+            <motion.div
+              className="hero-actions"
+              variants={heroIntro(0.76)}
+              initial={reducedMotion ? false : "hidden"}
+              animate={loaderVisible ? "hidden" : "visible"}
+            >
+              <MagneticLink href={instagramUrl} external className="button button-primary">
+                Raccontaci la tua idea <ArrowUpRight size={18} aria-hidden="true" />
+              </MagneticLink>
+              <MagneticLink href="#progetti" className="button button-secondary">
+                Scopri i progetti <ArrowDown size={18} aria-hidden="true" />
+              </MagneticLink>
+            </motion.div>
+          </div>
+
           <motion.div
-            className="eyebrow"
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 1.08, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            className="hero-showcase"
+            initial={reducedMotion ? false : { opacity: 0, y: 60 }}
+            animate={{
+              opacity: loaderVisible ? 0 : 1,
+              y: loaderVisible ? 60 : 0,
+            }}
+            transition={{ delay: 0.9, duration: DURATION.slow, ease: EASE_CSS }}
           >
-            Digital creations · Puglia
-          </motion.div>
-          <motion.h1
-            initial={{ opacity: 0, y: 44, filter: "blur(14px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{ delay: 1.16, duration: 1, ease: [0.16, 1, 0.3, 1] }}
-          >
-            Idee locali.
-            <span>Impatto digitale.</span>
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.35, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          >
-            Siamo <strong>DIMANA</strong>: un ingegnere informatico, un giurista e un
-            economista. Tre prospettive, una sola energia per trasformare le attività
-            pugliesi in esperienze digitali belle, utili e memorabili.
-          </motion.p>
-          <motion.div
-            className="hero-actions"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.48, duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <MagneticLink href={instagramUrl} external className="button button-primary">
-              Raccontaci la tua idea <ArrowUpRight size={18} aria-hidden="true" />
-            </MagneticLink>
-            <MagneticLink href="#progetti" className="button button-secondary">
-              Scopri i progetti <ArrowDown size={18} aria-hidden="true" />
-            </MagneticLink>
+            {showcaseRows.map((row, index) => (
+              <Marquee
+                key={index}
+                images={row}
+                reverse={index === 1}
+                duration={index === 0 ? 62 : 78}
+                still={!!reducedMotion}
+              />
+            ))}
           </motion.div>
         </div>
-
-        <motion.div className="hero-visual" style={{ y: heroY, rotate: heroRotate }}>
-          <div className="hero-blob" />
-          <div className="hero-orbit hero-orbit-one">
-            <span />
-          </div>
-          <div className="hero-orbit hero-orbit-two">
-            <span />
-          </div>
-          <motion.div
-            className="hero-core"
-            animate={
-              reducedMotion
-                ? undefined
-                : {
-                    y: [0, -14, 0],
-                    rotate: [0, 2, -1, 0],
-                    borderRadius: ["42% 58% 56% 44%", "54% 46% 42% 58%", "42% 58% 56% 44%"],
-                  }
-            }
-            transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <span className="core-star">✦</span>
-            <span className="core-name">DIMANA</span>
-            <span className="core-caption">Digital creations</span>
-          </motion.div>
-          {disciplines.map((discipline, index) => (
-            <motion.div
-              className={`floating-discipline discipline-${index + 1}`}
-              key={discipline.title}
-              animate={reducedMotion ? undefined : { y: [0, index % 2 ? 10 : -10, 0] }}
-              transition={{
-                duration: 5 + index,
-                repeat: Infinity,
-                delay: index * 0.35,
-                ease: "easeInOut",
-              }}
-            >
-              <discipline.icon size={17} aria-hidden="true" />
-              {discipline.title}
-            </motion.div>
-          ))}
-          <div className="hero-spark hero-spark-one">✦</div>
-          <div className="hero-spark hero-spark-two">✦</div>
-        </motion.div>
-
-        <motion.a
-          className="scroll-cue"
-          href="#studio"
-          aria-label="Scorri verso lo studio"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.8 }}
-        >
-          <MousePointer2 size={15} />
-          Scorri per esplorare
-        </motion.a>
       </section>
 
       <section className="studio-section" id="studio">
@@ -634,19 +810,6 @@ export function DimanaHome() {
             </motion.article>
           </Reveal>
 
-          <Reveal className="project-card project-vico" delay={0.03}>
-            <motion.article className="project-link" whileHover="hover">
-              <ProjectImage src="/projects/vico-106.png" alt="Anteprima del progetto Vico 106" />
-              <div className="project-meta project-meta-overlay">
-                <div>
-                  <span className="project-status">Presto online</span>
-                  <h3>Vico 106</h3>
-                  <p>Brand site · Food experience</p>
-                </div>
-              </div>
-            </motion.article>
-          </Reveal>
-
           <Reveal className="project-card project-imballaggi" delay={0.09}>
             <motion.article className="project-link" whileHover="hover">
               <ProjectImage
@@ -666,11 +829,14 @@ export function DimanaHome() {
 
           <Reveal className="project-card project-mandolfo" delay={0.14}>
             <motion.article className="project-link" whileHover="hover">
-              <ProjectImage src="/projects/mandolfo.jpg" alt="Anteprima del progetto Mandolfo" />
+              <ProjectImage
+                src="/projects/mandolfo.jpg"
+                alt="Anteprima del progetto Officine Mandolfo"
+              />
               <div className="project-meta project-meta-overlay">
                 <div>
                   <span className="project-status">Presto online</span>
-                  <h3>Mandolfo</h3>
+                  <h3>Officine Mandolfo</h3>
                   <p>Catalogo digitale · Performance</p>
                 </div>
               </div>
@@ -679,7 +845,7 @@ export function DimanaHome() {
         </div>
       </section>
 
-      <section className="process-section" id="metodo">
+      <section className="process-section" id="metodo" data-dark>
         <div className="process-orb" aria-hidden="true" />
         <div className="shell process-layout">
           <Reveal className="process-intro">
@@ -694,6 +860,7 @@ export function DimanaHome() {
             </MagneticLink>
           </Reveal>
           <div className="process-list">
+            <span className="process-line" aria-hidden="true" />
             {process.map(([number, title, text], index) => (
               <Reveal key={number} delay={index * 0.08}>
                 <article className="process-step">
@@ -716,13 +883,11 @@ export function DimanaHome() {
         <div className="manifesto-lines">
           {["Bello da ricordare.", "Facile da usare.", "Pronto a crescere."].map(
             (line, index) => (
-              <Reveal key={line} delay={index * 0.08}>
-                <motion.div className="manifesto-line" whileHover={{ x: 14 }}>
-                  <span>0{index + 1}</span>
-                  <h2>{line}</h2>
-                  <span className="manifesto-dot" />
-                </motion.div>
-              </Reveal>
+              <div className="manifesto-line" key={line}>
+                <span>0{index + 1}</span>
+                <h2>{line}</h2>
+                <span className="manifesto-dot" />
+              </div>
             ),
           )}
         </div>
@@ -790,7 +955,7 @@ export function DimanaHome() {
       </section>
 
       <section className="final-cta shell">
-        <Reveal className="final-cta-inner">
+        <div className="final-cta-inner">
           <div className="cta-orbit" aria-hidden="true" />
           <span className="section-index">UN’IDEA IN TESTA?</span>
           <h2>Facciamola<br /><em>muovere.</em></h2>
@@ -801,16 +966,16 @@ export function DimanaHome() {
           <MagneticLink href={instagramUrl} external className="button button-primary">
             Scrivici su Instagram <Camera size={18} />
           </MagneticLink>
-        </Reveal>
+        </div>
       </section>
 
       <footer className="site-footer shell">
         <a href="#top" className="footer-brand" aria-label="DIMANA — torna all’inizio">
           <Image
-            src="/dimana-logo.png"
+            src="/dimana-logo-mark.png"
             alt="DIMANA"
-            width={1280}
-            height={1280}
+            width={1052}
+            height={540}
             unoptimized
           />
         </a>
