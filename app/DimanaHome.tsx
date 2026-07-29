@@ -38,6 +38,16 @@ import { AuroraBackground } from "./AuroraBackground";
 
 const instagramUrl = "https://www.instagram.com/dimana.digitalcreations/";
 
+/**
+ * Sezione "Selected work" nascosta temporaneamente. Rimettendo `true` tornano
+ * anche la voce di menu, il bottone dell'hero e la numerazione 02 / 03 / 04…
+ * delle sezioni successive, che qui scala di uno.
+ */
+const SHOW_PROJECTS = false;
+
+/** Numero delle sezioni dopo "Selected work": scala di uno quando è nascosta. */
+const sectionIndex = (n: number) => String(SHOW_PROJECTS ? n : n - 1).padStart(2, "0");
+
 const disciplines = [
   {
     number: "01",
@@ -605,7 +615,7 @@ export function DimanaHome() {
 
         <nav className="desktop-nav" aria-label="Navigazione principale">
           <a href="#studio">Lo studio</a>
-          <a href="#progetti">Progetti</a>
+          {SHOW_PROJECTS && <a href="#progetti">Progetti</a>}
           <a href="#metodo">Metodo</a>
           <a href="#faq">FAQ</a>
         </nav>
@@ -632,7 +642,7 @@ export function DimanaHome() {
             closed: { opacity: 0, y: -18, pointerEvents: "none" },
           }}
         >
-          {["studio", "progetti", "metodo", "faq"].map((item) => (
+          {["studio", ...(SHOW_PROJECTS ? ["progetti"] : []), "metodo", "faq"].map((item) => (
             <a key={item} href={`#${item}`} onClick={() => setMenuOpen(false)}>
               {item === "studio" ? "Lo studio" : item[0].toUpperCase() + item.slice(1)}
             </a>
@@ -683,8 +693,12 @@ export function DimanaHome() {
               <MagneticLink href={instagramUrl} external className="button button-primary">
                 Raccontaci la tua idea <ArrowUpRight size={18} aria-hidden="true" />
               </MagneticLink>
-              <MagneticLink href="#progetti" className="button button-secondary">
-                Scopri i progetti <ArrowDown size={18} aria-hidden="true" />
+              <MagneticLink
+                href={SHOW_PROJECTS ? "#progetti" : "#studio"}
+                className="button button-secondary"
+              >
+                {SHOW_PROJECTS ? "Scopri i progetti" : "Scopri lo studio"}{" "}
+                <ArrowDown size={18} aria-hidden="true" />
               </MagneticLink>
             </motion.div>
           </div>
@@ -745,6 +759,7 @@ export function DimanaHome() {
         </div>
       </section>
 
+      {SHOW_PROJECTS && (
       <section className="projects-section shell" id="progetti">
         <Reveal className="section-heading section-heading-row">
           <div>
@@ -844,12 +859,13 @@ export function DimanaHome() {
           </Reveal>
         </div>
       </section>
+      )}
 
       <section className="process-section" id="metodo" data-dark>
         <div className="process-orb" aria-hidden="true" />
         <div className="shell process-layout">
           <Reveal className="process-intro">
-            <span className="section-index">03 / COME FUNZIONA</span>
+            <span className="section-index">{sectionIndex(3)} / COME FUNZIONA</span>
             <h2>Dal primo caffè<br />al primo click.</h2>
             <p>
               Un processo chiaro, condiviso e senza sorprese. Tu conosci la tua
@@ -878,7 +894,7 @@ export function DimanaHome() {
 
       <section className="manifesto-section shell">
         <Reveal className="manifesto-label">
-          <span className="section-index">04 / IL NOSTRO STANDARD</span>
+          <span className="section-index">{sectionIndex(4)} / IL NOSTRO STANDARD</span>
         </Reveal>
         <div className="manifesto-lines">
           {["Bello da ricordare.", "Facile da usare.", "Pronto a crescere."].map(
@@ -897,7 +913,7 @@ export function DimanaHome() {
         <div className="shell">
           <Reveal className="section-heading section-heading-row">
             <div>
-              <span className="section-index">05 / DA DOVE PARTIRE</span>
+              <span className="section-index">{sectionIndex(5)} / DA DOVE PARTIRE</span>
               <h2>La scala giusta<br />per la tua idea.</h2>
             </div>
             <p>
@@ -936,7 +952,7 @@ export function DimanaHome() {
 
       <section className="faq-section shell" id="faq">
         <Reveal className="faq-intro">
-          <span className="section-index">06 / FAQ</span>
+          <span className="section-index">{sectionIndex(6)} / FAQ</span>
           <h2>Domande semplici.<br />Risposte chiare.</h2>
         </Reveal>
         <div className="faq-list">
@@ -981,7 +997,7 @@ export function DimanaHome() {
         </a>
         <p>Tre competenze. Radici pugliesi. Una direzione digitale.</p>
         <div className="footer-links">
-          <a href="#progetti">Progetti</a>
+          {SHOW_PROJECTS && <a href="#progetti">Progetti</a>}
           <a href="#metodo">Metodo</a>
           <a href={instagramUrl} target="_blank" rel="noreferrer">
             Instagram <ArrowUpRight size={14} />
