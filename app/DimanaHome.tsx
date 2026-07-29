@@ -324,7 +324,7 @@ export function DimanaHome() {
       try {
         sessionStorage.setItem("dimana_loader_played", "true");
       } catch (e) {}
-    }, 2450);
+    }, 2920);
 
     return () => {
       window.clearTimeout(finish);
@@ -530,25 +530,59 @@ export function DimanaHome() {
                 />
                 <motion.div
                   className="loader-star-stage"
-                  initial={{ opacity: 0, scale: 0.72, rotate: -12, y: 18 }}
+                  initial={{ opacity: 0, scale: 0.86, rotate: -4, y: 10 }}
                   animate={{
                     opacity: [0, 1, 1, 0],
-                    scale: [0.72, 1.04, 1, 0.76],
-                    rotate: [-12, 1.5, 0, 0],
-                    y: [18, 0, 0, -6],
-                    filter: ["blur(10px)", "blur(0px)", "blur(0px)", "blur(5px)"],
+                    scale: [0.86, 1, 1.025, 0.86],
+                    rotate: [-4, 0, 0, 0],
+                    y: [10, 0, 0, -5],
+                    filter: ["blur(7px)", "blur(0px)", "blur(0px)", "blur(5px)"],
                   }}
                   transition={{
-                    duration: 1.72,
-                    times: [0, 0.28, 0.7, 1],
+                    duration: 2.22,
+                    times: [0, 0.12, 0.78, 1],
                     ease: EASE_CSS,
                   }}
                 >
+                  <div className="loader-star-ink">
+                    <svg viewBox="0 0 512 512" role="presentation">
+                      <motion.path
+                        d="M 297 32 C 291 116 294 224 304 323"
+                        initial={{ pathLength: 0, opacity: 0.45 }}
+                        animate={{ pathLength: 1, opacity: 1 }}
+                        transition={{ duration: 0.62, delay: 0.08, ease: EASE_CSS }}
+                      />
+                      <motion.path
+                        d="M 113 303 C 173 313 239 306 304 323"
+                        initial={{ pathLength: 0, opacity: 0.4 }}
+                        animate={{ pathLength: 1, opacity: 1 }}
+                        transition={{ duration: 0.52, delay: 0.34, ease: EASE_CSS }}
+                      />
+                      <motion.path
+                        d="M 304 323 C 240 365 160 426 73 478"
+                        initial={{ pathLength: 0, opacity: 0.4 }}
+                        animate={{ pathLength: 1, opacity: 1 }}
+                        transition={{ duration: 0.7, delay: 0.58, ease: EASE_CSS }}
+                      />
+                      <motion.path
+                        d="M 304 323 C 347 306 390 285 445 272"
+                        initial={{ pathLength: 0, opacity: 0.4 }}
+                        animate={{ pathLength: 1, opacity: 1 }}
+                        transition={{ duration: 0.58, delay: 0.78, ease: EASE_CSS }}
+                      />
+                      <motion.path
+                        d="M 416 304 C 389 342 359 369 386 428 C 394 447 400 463 405 482"
+                        initial={{ pathLength: 0, opacity: 0.4 }}
+                        animate={{ pathLength: 1, opacity: 1 }}
+                        transition={{ duration: 0.66, delay: 1, ease: EASE_CSS }}
+                      />
+                    </svg>
+                  </div>
                   <motion.div
-                    className="loader-star-reveal"
-                    initial={{ clipPath: "inset(100% 0 0 0)" }}
-                    animate={{ clipPath: "inset(0% 0 0 0)" }}
-                    transition={{ duration: 0.92, delay: 0.08, ease: EASE_CSS }}
+                    className="loader-star-complete"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.4, delay: 1.38, ease: "easeOut" }}
                   >
                     <Image
                       src="/dimana-icon.png"
@@ -561,21 +595,21 @@ export function DimanaHome() {
                   </motion.div>
                   <motion.span
                     className="loader-star-glint"
-                    initial={{ opacity: 0, x: -28, y: 22, scale: 0.3 }}
+                    initial={{ opacity: 0, x: -6, y: 8, scale: 0.25 }}
                     animate={{
                       opacity: [0, 1, 0],
-                      x: [-28, 28, 46],
-                      y: [22, -18, -34],
-                      scale: [0.3, 1, 0.55],
+                      x: [-6, 22, 34],
+                      y: [8, -22, -36],
+                      scale: [0.25, 1, 0.5],
                     }}
-                    transition={{ duration: 0.9, delay: 0.55, ease: "easeOut" }}
+                    transition={{ duration: 0.78, delay: 1.35, ease: "easeOut" }}
                   />
                 </motion.div>
                 <motion.div
                   className="loader-lockup"
                   initial={{ opacity: 0, y: 16, scale: 0.96, filter: "blur(12px)" }}
                   animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-                  transition={{ duration: 0.9, delay: 1.18, ease: EASE_CSS }}
+                  transition={{ duration: 0.88, delay: 1.72, ease: EASE_CSS }}
                 >
                   <Image
                     src="/dimana-logo-mark.png"
@@ -591,7 +625,7 @@ export function DimanaHome() {
                 className="loader-caption"
                 initial={{ opacity: 0, y: 8, filter: "blur(5px)" }}
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.65, delay: 1.65, ease: EASE_CSS }}
+                transition={{ duration: 0.62, delay: 2.12, ease: EASE_CSS }}
               >
                 Siti web · Gestionali · Soluzioni su misura
               </motion.p>
@@ -599,7 +633,7 @@ export function DimanaHome() {
                 <motion.span
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
-                  transition={{ duration: 2.2, ease: [0.4, 0, 0.2, 1] }}
+                  transition={{ duration: 2.65, ease: [0.4, 0, 0.2, 1] }}
                 />
               </div>
             </div>
