@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -35,6 +36,7 @@ import {
   useState,
 } from "react";
 import { AuroraBackground } from "./AuroraBackground";
+import { CookiePreferencesButton } from "./CookieBanner";
 
 const instagramUrl = "https://www.instagram.com/dimana.digitalcreations/";
 
@@ -78,39 +80,44 @@ const process = [
 
 const offers = [
   {
-    label: "Per partire bene",
-    title: "Essenziale",
+    label: "Farsi trovare",
+    title: "Siti web",
     description:
-      "Una presenza digitale nitida per raccontare chi sei e farti trovare.",
-    items: ["Sito vetrina", "Design su misura", "Mobile first"],
+      "La vetrina che racconta chi sei: veloce, curata, aggiornabile senza chiamare noi.",
+    items: ["Siti vetrina ed e-commerce", "Design e contenuti su misura", "SEO e analytics"],
   },
   {
-    label: "Per fare un salto",
-    title: "Crescita",
+    label: "Lavorare meglio",
+    title: "Gestionali e database",
     description:
-      "Un’esperienza più ricca, pensata per trasformare visite in occasioni.",
-    items: ["Strategia e contenuti", "Animazioni premium", "SEO e analytics"],
+      "Il software che manda avanti l’attività: ordini, clienti, magazzino e documenti in un posto solo.",
+    items: ["Gestionali su misura", "Database e migrazioni", "Automazioni e report"],
     featured: true,
   },
   {
-    label: "Per idee ambiziose",
-    title: "Su misura",
+    label: "Andare oltre",
+    title: "Soluzioni informatiche",
     description:
-      "Strumenti, automazioni e prodotti digitali costruiti intorno al tuo lavoro.",
-    items: ["Web app", "Integrazioni", "Supporto evolutivo"],
+      "Web app, portali e integrazioni costruiti intorno al modo in cui lavori davvero.",
+    items: ["Web app e portali interni", "Integrazioni e API", "Supporto evolutivo"],
   },
 ];
 
 const faqs = [
   {
-    question: "Lavorate solo con attività pugliesi?",
+    question: "Fate solo siti web?",
     answer:
-      "La Puglia è casa nostra e il territorio da cui siamo partiti. Possiamo però collaborare con realtà di qualsiasi luogo, se condividiamo il modo di lavorare.",
+      "No. Il sito è spesso il punto di partenza, ma costruiamo anche gestionali su misura, database, web app, integrazioni e automazioni: tutto ciò che serve a far funzionare meglio il lavoro di ogni giorno, non solo la vetrina.",
   },
   {
-    question: "Quanto tempo serve per un sito?",
+    question: "Lavorate solo con attività pugliesi?",
     answer:
-      "Dipende dall’ampiezza del progetto. Un sito essenziale può nascere in poche settimane; esperienze più articolate richiedono più ricerca, contenuti e sviluppo. Definiamo tempi e tappe prima di iniziare.",
+      "La Puglia è casa nostra ed è da lì che siamo partiti, ma non è un confine: lavoriamo con chiunque, ovunque si trovi. Siamo aperti a ogni sfida, dal sito di quartiere al gestionale di un'azienda dall'altra parte d'Italia.",
+  },
+  {
+    question: "Quanto tempo serve per un progetto?",
+    answer:
+      "Dipende dall’ampiezza. Un sito essenziale può nascere in poche settimane; un gestionale o una web app richiedono più analisi, sviluppo e prove sul campo. Definiamo tempi e tappe prima di iniziare.",
   },
   {
     question: "Partite da template già pronti?",
@@ -286,11 +293,38 @@ export function DimanaHome() {
   const loaderVisible = isLoading && !reducedMotion;
 
   useEffect(() => {
+    const onBeforeUnload = () => {
+      try {
+        sessionStorage.removeItem("dimana_loader_played");
+      } catch (e) {}
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, []);
+
+  useEffect(() => {
     if (reducedMotion) return;
+
+    let hasPlayed = false;
+    try {
+      hasPlayed = !!sessionStorage.getItem("dimana_loader_played");
+    } catch (e) {}
+
+    if (hasPlayed) {
+      const loader = document.querySelector(".dimana-loader") as HTMLElement;
+      if (loader) loader.style.display = "none";
+      setIsLoading(false);
+      return;
+    }
 
     document.body.classList.add("loader-active");
     // Durata fissa: il loader dà il tono, non misura il caricamento reale.
-    const finish = window.setTimeout(() => setIsLoading(false), 2750);
+    const finish = window.setTimeout(() => {
+      setIsLoading(false);
+      try {
+        sessionStorage.setItem("dimana_loader_played", "true");
+      } catch (e) {}
+    }, 2450);
 
     return () => {
       window.clearTimeout(finish);
@@ -467,102 +501,105 @@ export function DimanaHome() {
             className="dimana-loader"
             role="status"
             aria-label="Caricamento DIMANA"
-            initial={{ y: 0 }}
-            exit={{ y: "-100%" }}
-            transition={{ duration: 1, ease: EASE_WIPE }}
+            initial={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+            exit={{ opacity: 0, scale: 1.025, filter: "blur(16px)" }}
+            transition={{ duration: 0.78, ease: EASE_WIPE }}
           >
             <div className="loader-grid" aria-hidden="true" />
             <div className="loader-stage">
               <motion.div
                 className="loader-glow"
                 aria-hidden="true"
-                animate={{ scale: [0.85, 1.1, 0.95], opacity: [0.14, 0.34, 0.2] }}
-                transition={{ duration: 2.6, ease: "easeInOut" }}
+                animate={{ scale: [0.82, 1.08, 0.96], opacity: [0.12, 0.32, 0.18] }}
+                transition={{ duration: 2.35, ease: "easeInOut" }}
               />
               <div className="loader-mark" aria-hidden="true">
-                {/* Wordmark e stella sono due ritagli dello stesso logo: insieme
-                    ricompongono l'originale al pixel. Il wordmark entra a pezzi
-                    (D, poi "mana"), la stella si forma dopo, dal proprio centro. */}
                 <motion.div
-                  className="logo-layer logo-layer-d"
-                  initial={{ opacity: 0, x: -34 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.9, delay: 0.2, ease: EASE_CSS }}
+                  className="loader-star-orbit loader-star-orbit-a"
+                  initial={{ opacity: 0, scale: 0.72, rotate: -34 }}
+                  animate={{ opacity: [0, 0.7, 0], scale: [0.72, 1, 1.08], rotate: 24 }}
+                  transition={{ duration: 1.72, ease: EASE_CSS }}
                 >
-                  <Image
-                    src="/dimana-wordmark.png"
-                    alt=""
-                    width={1280}
-                    height={1280}
-                    priority
-                    unoptimized
-                  />
+                  <span />
                 </motion.div>
                 <motion.div
-                  className="logo-layer logo-layer-mana"
-                  initial={{ opacity: 0, x: 34 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.9, delay: 0.35, ease: EASE_CSS }}
-                >
-                  <Image
-                    src="/dimana-wordmark.png"
-                    alt=""
-                    width={1280}
-                    height={1280}
-                    priority
-                    unoptimized
-                  />
-                </motion.div>
-                <motion.div
-                  className="logo-layer logo-layer-payoff"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.8, delay: 1.75, ease: EASE_CSS }}
-                >
-                  <Image
-                    src="/dimana-wordmark.png"
-                    alt=""
-                    width={1280}
-                    height={1280}
-                    priority
-                    unoptimized
-                  />
-                </motion.div>
-                <motion.div
-                  className="logo-layer logo-layer-star"
-                  initial={{ opacity: 0, scale: 0.34, rotate: -65 }}
-                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                  transition={{ duration: 1.5, delay: 1.05, ease: EASE_CSS }}
-                >
-                  <Image
-                    src="/dimana-star.png"
-                    alt=""
-                    width={1280}
-                    height={1280}
-                    priority
-                    unoptimized
-                  />
-                </motion.div>
-                <motion.span
-                  className="star-flash"
-                  initial={{ opacity: 0, scale: 0.3 }}
-                  animate={{ opacity: [0, 0.7, 0], scale: [0.3, 1.35, 1.8] }}
-                  transition={{ duration: 1.5, delay: 1.05, ease: "easeOut" }}
+                  className="loader-star-orbit loader-star-orbit-b"
+                  initial={{ opacity: 0, scale: 0.66, rotate: 52 }}
+                  animate={{ opacity: [0, 0.42, 0], scale: [0.66, 1, 1.12], rotate: -12 }}
+                  transition={{ duration: 1.86, delay: 0.05, ease: EASE_CSS }}
                 />
+                <motion.div
+                  className="loader-star-stage"
+                  initial={{ opacity: 0, scale: 0.72, rotate: -12, y: 18 }}
+                  animate={{
+                    opacity: [0, 1, 1, 0],
+                    scale: [0.72, 1.04, 1, 0.76],
+                    rotate: [-12, 1.5, 0, 0],
+                    y: [18, 0, 0, -6],
+                    filter: ["blur(10px)", "blur(0px)", "blur(0px)", "blur(5px)"],
+                  }}
+                  transition={{
+                    duration: 1.72,
+                    times: [0, 0.28, 0.7, 1],
+                    ease: EASE_CSS,
+                  }}
+                >
+                  <motion.div
+                    className="loader-star-reveal"
+                    initial={{ clipPath: "inset(100% 0 0 0)" }}
+                    animate={{ clipPath: "inset(0% 0 0 0)" }}
+                    transition={{ duration: 0.92, delay: 0.08, ease: EASE_CSS }}
+                  >
+                    <Image
+                      src="/dimana-icon.png"
+                      alt=""
+                      width={512}
+                      height={512}
+                      priority
+                      unoptimized
+                    />
+                  </motion.div>
+                  <motion.span
+                    className="loader-star-glint"
+                    initial={{ opacity: 0, x: -28, y: 22, scale: 0.3 }}
+                    animate={{
+                      opacity: [0, 1, 0],
+                      x: [-28, 28, 46],
+                      y: [22, -18, -34],
+                      scale: [0.3, 1, 0.55],
+                    }}
+                    transition={{ duration: 0.9, delay: 0.55, ease: "easeOut" }}
+                  />
+                </motion.div>
+                <motion.div
+                  className="loader-lockup"
+                  initial={{ opacity: 0, y: 16, scale: 0.96, filter: "blur(12px)" }}
+                  animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+                  transition={{ duration: 0.9, delay: 1.18, ease: EASE_CSS }}
+                >
+                  <Image
+                    src="/dimana-logo-mark.png"
+                    alt=""
+                    width={1052}
+                    height={540}
+                    priority
+                    unoptimized
+                  />
+                </motion.div>
               </div>
               <motion.p
                 className="loader-caption"
-                initial={{ opacity: 0, y: 9 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 1.95, ease: EASE_CSS }}
+                initial={{ opacity: 0, y: 8, filter: "blur(5px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.65, delay: 1.65, ease: EASE_CSS }}
               >
-                Digital creations · Puglia
+                Siti web · Gestionali · Soluzioni su misura
               </motion.p>
               <div className="loader-progress" aria-hidden="true">
                 <motion.span
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
-                  transition={{ duration: 2.55, ease: [0.4, 0, 0.2, 1] }}
+                  transition={{ duration: 2.2, ease: [0.4, 0, 0.2, 1] }}
                 />
               </div>
             </div>
@@ -665,14 +702,14 @@ export function DimanaHome() {
               initial={reducedMotion ? false : "hidden"}
               animate={loaderVisible ? "hidden" : "visible"}
             >
-              Digital creations · Puglia
+              Siti web · Gestionali · Soluzioni su misura
             </motion.div>
             <motion.h1
               variants={heroIntro(0.45)}
               initial={reducedMotion ? false : "hidden"}
               animate={loaderVisible ? "hidden" : "visible"}
             >
-              Idee locali.
+              Idee ambiziose.
               <span>Impatto digitale.</span>
             </motion.h1>
             <motion.p
@@ -680,7 +717,7 @@ export function DimanaHome() {
               initial={reducedMotion ? false : "hidden"}
               animate={loaderVisible ? "hidden" : "visible"}
             >
-              Siti, identità e strumenti digitali su misura per le attività pugliesi.
+              Siti web, gestionali, database e soluzioni informatiche su misura.
               Un ingegnere, un giurista e un economista: tre prospettive, una sola
               direzione.
             </motion.p>
@@ -869,7 +906,8 @@ export function DimanaHome() {
             <h2>Dal primo caffè<br />al primo click.</h2>
             <p>
               Un processo chiaro, condiviso e senza sorprese. Tu conosci la tua
-              attività; noi sappiamo come farla vivere online.
+              attività; noi sappiamo come portarla online e farla funzionare meglio
+              ogni giorno.
             </p>
             <MagneticLink href={instagramUrl} external className="text-link">
               Iniziamo a parlarne <ArrowUpRight size={18} />
@@ -913,12 +951,13 @@ export function DimanaHome() {
         <div className="shell">
           <Reveal className="section-heading section-heading-row">
             <div>
-              <span className="section-index">{sectionIndex(5)} / DA DOVE PARTIRE</span>
-              <h2>La scala giusta<br />per la tua idea.</h2>
+              <span className="section-index">{sectionIndex(5)} / COSA FACCIAMO</span>
+              <h2>Non solo siti.<br />Software che lavora.</h2>
             </div>
             <p>
-              Nessun listino copia-incolla. Scegliamo insieme il perimetro e lo
-              traduciamo in una proposta chiara.
+              Dalla vetrina online al gestionale interno, fino ai database e alle
+              integrazioni. Nessun listino copia-incolla: scegliamo insieme il
+              perimetro e lo traduciamo in una proposta chiara.
             </p>
           </Reveal>
 
@@ -995,10 +1034,12 @@ export function DimanaHome() {
             unoptimized
           />
         </a>
-        <p>Tre competenze. Radici pugliesi. Una direzione digitale.</p>
+        <p>Tre competenze. Radici pugliesi, progetti ovunque.</p>
         <div className="footer-links">
           {SHOW_PROJECTS && <a href="#progetti">Progetti</a>}
-          <a href="#metodo">Metodo</a>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/cookie-policy">Cookie</Link>
+          <CookiePreferencesButton />
           <a href={instagramUrl} target="_blank" rel="noreferrer">
             Instagram <ArrowUpRight size={14} />
           </a>

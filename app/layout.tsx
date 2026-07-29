@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { headers } from "next/headers";
+import { CookieBanner } from "./CookieBanner";
 import "./globals.css";
 
 const geist = Geist({
@@ -21,18 +22,18 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL(origin),
-    title: "DIMANA — Digital Creations in Puglia",
+    title: "DIMANA — Siti web, gestionali e soluzioni informatiche",
     description:
-      "Tre competenze, una direzione: soluzioni digitali su misura per le attività pugliesi.",
+      "Tre competenze, una direzione: siti web, gestionali, database e soluzioni informatiche su misura. Radici pugliesi, progetti ovunque.",
     icons: {
       icon: "/dimana-icon.png",
       shortcut: "/dimana-icon.png",
       apple: "/dimana-icon.png",
     },
     openGraph: {
-      title: "DIMANA — Idee locali. Impatto digitale.",
+      title: "DIMANA — Idee ambiziose. Impatto digitale.",
       description:
-        "Siti web, identità e soluzioni digitali pensate in Puglia.",
+        "Siti web, gestionali, database e soluzioni informatiche su misura.",
       type: "website",
       locale: "it_IT",
       images: [
@@ -40,15 +41,15 @@ export async function generateMetadata(): Promise<Metadata> {
           url: `${origin}/og.png`,
           width: 1792,
           height: 1024,
-          alt: "DIMANA — Idee locali. Impatto digitale.",
+          alt: "DIMANA — Idee ambiziose. Impatto digitale.",
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: "DIMANA — Idee locali. Impatto digitale.",
+      title: "DIMANA — Idee ambiziose. Impatto digitale.",
       description:
-        "Siti web, identità e soluzioni digitali pensate in Puglia.",
+        "Siti web, gestionali, database e soluzioni informatiche su misura.",
       images: [`${origin}/og.png`],
     },
   };
@@ -61,7 +62,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="it">
-      <body className={`${geist.variable} antialiased`}>{children}</body>
+      <body className={`${geist.variable} antialiased`}>
+        {children}
+        <CookieBanner />
+      </body>
     </html>
   );
 }
