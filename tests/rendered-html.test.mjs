@@ -33,7 +33,8 @@ test("renders the finished DIMANA homepage with canonical metadata", async () =>
     /<title>DIMANA — Siti web, gestionali e soluzioni informatiche<\/title>/i,
   );
   assert.match(html, /Idee ambiziose\./);
-  assert.match(html, /Pizza &amp; Co/);
+  assert.match(html, /Scopri lo studio/);
+  assert.doesNotMatch(html, /Pizza &amp; Co|href="#progetti"/);
   assert.match(html, /href="\/privacy"/);
   assert.match(html, /href="\/cookie-policy"/);
   assert.match(

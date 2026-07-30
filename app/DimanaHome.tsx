@@ -45,7 +45,7 @@ const instagramUrl = "https://www.instagram.com/dimana.digitalcreations/";
  * anche la voce di menu, il bottone dell'hero e la numerazione 02 / 03 / 04…
  * delle sezioni successive, che qui scala di uno.
  */
-const SHOW_PROJECTS = true;
+const SHOW_PROJECTS = false;
 
 /** Numero delle sezioni dopo "Selected work": scala di uno quando è nascosta. */
 const sectionIndex = (n: number) => String(SHOW_PROJECTS ? n : n - 1).padStart(2, "0");
