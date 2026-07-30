@@ -530,51 +530,23 @@ export function DimanaHome() {
                 />
                 <motion.div
                   className="loader-star-stage"
-                  initial={{ opacity: 0, scale: 0.86, rotate: -4, y: 10 }}
+                  initial={{ opacity: 1 }}
                   animate={{
-                    opacity: [0, 1, 1, 0],
-                    scale: [0.86, 1, 1.025, 0.86],
-                    rotate: [-4, 0, 0, 0],
-                    y: [10, 0, 0, -5],
-                    filter: ["blur(7px)", "blur(0px)", "blur(0px)", "blur(5px)"],
+                    opacity: [1, 1, 1, 0],
                   }}
                   transition={{
-                    duration: 2.22,
-                    times: [0, 0.12, 0.78, 1],
+                    duration: 2.28,
+                    times: [0, 0.72, 0.84, 1],
                     ease: EASE_CSS,
                   }}
                 >
                   <div className="loader-star-ink">
                     <svg viewBox="0 0 512 512" role="presentation">
                       <motion.path
-                        d="M 297 32 C 291 116 294 224 304 323"
-                        initial={{ pathLength: 0, opacity: 0.45 }}
-                        animate={{ pathLength: 1, opacity: 1 }}
-                        transition={{ duration: 0.62, delay: 0.08, ease: EASE_CSS }}
-                      />
-                      <motion.path
-                        d="M 113 303 C 173 313 239 306 304 323"
-                        initial={{ pathLength: 0, opacity: 0.4 }}
-                        animate={{ pathLength: 1, opacity: 1 }}
-                        transition={{ duration: 0.52, delay: 0.34, ease: EASE_CSS }}
-                      />
-                      <motion.path
-                        d="M 304 323 C 240 365 160 426 73 478"
-                        initial={{ pathLength: 0, opacity: 0.4 }}
-                        animate={{ pathLength: 1, opacity: 1 }}
-                        transition={{ duration: 0.7, delay: 0.58, ease: EASE_CSS }}
-                      />
-                      <motion.path
-                        d="M 304 323 C 347 306 390 285 445 272"
-                        initial={{ pathLength: 0, opacity: 0.4 }}
-                        animate={{ pathLength: 1, opacity: 1 }}
-                        transition={{ duration: 0.58, delay: 0.78, ease: EASE_CSS }}
-                      />
-                      <motion.path
-                        d="M 416 304 C 389 342 359 369 386 428 C 394 447 400 463 405 482"
-                        initial={{ pathLength: 0, opacity: 0.4 }}
-                        animate={{ pathLength: 1, opacity: 1 }}
-                        transition={{ duration: 0.66, delay: 1, ease: EASE_CSS }}
+                        d="M 297 32 C 291 116 294 224 304 323 C 247 307 178 313 113 303 C 176 334 244 339 304 323 C 240 365 160 426 73 478 C 166 432 247 391 304 323 C 347 306 390 285 445 272 C 399 317 368 348 362 369 C 374 407 390 447 405 482 C 366 441 330 400 304 323"
+                        initial={{ pathLength: 0 }}
+                        animate={{ pathLength: 1 }}
+                        transition={{ duration: 1.58, delay: 0.08, ease: EASE_CSS }}
                       />
                     </svg>
                   </div>
@@ -582,7 +554,7 @@ export function DimanaHome() {
                     className="loader-star-complete"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    transition={{ duration: 0.4, delay: 1.38, ease: "easeOut" }}
+                    transition={{ duration: 0.22, delay: 1.54, ease: "easeOut" }}
                   >
                     <Image
                       src="/dimana-icon.png"
@@ -602,7 +574,7 @@ export function DimanaHome() {
                       y: [8, -22, -36],
                       scale: [0.25, 1, 0.5],
                     }}
-                    transition={{ duration: 0.78, delay: 1.35, ease: "easeOut" }}
+                    transition={{ duration: 0.72, delay: 1.52, ease: "easeOut" }}
                   />
                 </motion.div>
                 <motion.div
