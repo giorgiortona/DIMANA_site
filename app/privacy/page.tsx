@@ -20,10 +20,17 @@ export default function PrivacyPage() {
       <section>
         <h2>1. Chi tratta i tuoi dati</h2>
         <p>
-          Il titolare del trattamento è {legal.titolare}, con sede in{" "}
-          {legal.indirizzo}, partita IVA {legal.partitaIva}. Per qualsiasi
-          richiesta relativa ai dati personali puoi scrivere a{" "}
-          <a href={`mailto:${legal.email}`}>{legal.email}</a>.
+          I contitolari del trattamento sono {legal.contitolari.join(", ")},
+          persone fisiche che operano congiuntamente attraverso il progetto
+          informale DIMANA. Per qualsiasi richiesta relativa ai dati personali
+          puoi scrivere a <a href={`mailto:${legal.email}`}>{legal.email}</a>.
+        </p>
+        <p>
+          I contitolari decidono insieme finalità e modalità dei trattamenti
+          collegati al sito e ai contatti ricevuti. Hanno individuato l’indirizzo
+          e-mail sopra indicato come punto di contatto comune e gestiscono
+          congiuntamente le richieste e gli adempimenti; resta fermo il diritto
+          di esercitare i propri diritti nei confronti di ciascun contitolare.
         </p>
         <p>
           Non abbiamo nominato un Responsabile della protezione dei dati (DPO):

@@ -53,7 +53,13 @@ test("renders both legal pages", async () => {
   ]);
 
   assert.equal(privacyResponse.status, 200);
-  assert.match(await privacyResponse.text(), /Informativa privacy/);
+  const privacyHtml = await privacyResponse.text();
+  assert.match(privacyHtml, /Informativa privacy/);
+  assert.match(privacyHtml, /Giorgio Ortona/);
+  assert.match(privacyHtml, /Leonardo Marra/);
+  assert.match(privacyHtml, /Francesco De Riccardis/);
+  assert.match(privacyHtml, /info@aimana\.it/);
+  assert.doesNotMatch(privacyHtml, /da completare|partita IVA/i);
   assert.equal(cookieResponse.status, 200);
   assert.match(await cookieResponse.text(), /Cookie policy/);
 });
