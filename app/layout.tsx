@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { CookieBanner } from "./CookieBanner";
 import "./globals.css";
 
-const canonicalOrigin = "https://www.dimana.it";
+const canonicalOrigin = "https://dimana.it";
 
 const organizationSchema = {
   "@context": "https://schema.org",

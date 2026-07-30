@@ -38,7 +38,7 @@ test("renders the finished DIMANA homepage with canonical metadata", async () =>
   assert.match(html, /href="\/cookie-policy"/);
   assert.match(
     html,
-    /rel="canonical" href="https:\/\/www\.dimana\.it\/"/i,
+    /rel="canonical" href="https:\/\/dimana\.it\/"/i,
   );
   assert.doesNotMatch(
     html,
@@ -73,11 +73,11 @@ test("publishes crawlable robots and sitemap routes", async () => {
   assert.equal(robotsResponse.status, 200);
   assert.match(
     await robotsResponse.text(),
-    /Sitemap: https:\/\/www\.dimana\.it\/sitemap\.xml/,
+    /Sitemap: https:\/\/dimana\.it\/sitemap\.xml/,
   );
   assert.equal(sitemapResponse.status, 200);
   assert.match(
     await sitemapResponse.text(),
-    /https:\/\/www\.dimana\.it\/privacy/,
+    /https:\/\/dimana\.it\/privacy/,
   );
 });
