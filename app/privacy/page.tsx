@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Informativa privacy — DIMANA",
   description:
     "Come DIMANA tratta i dati personali di chi visita il sito o ci contatta: finalità, basi giuridiche, conservazione e diritti.",
+  alternates: { canonical: "/privacy" },
   robots: { index: true, follow: true },
 };
 

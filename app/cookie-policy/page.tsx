@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Cookie policy — DIMANA",
   description:
     "Quali cookie e strumenti di memorizzazione usa il sito DIMANA, a cosa servono e come cambiare la propria scelta.",
+  alternates: { canonical: "/cookie-policy" },
   robots: { index: true, follow: true },
 };
 

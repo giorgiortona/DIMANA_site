@@ -4,6 +4,24 @@ import { headers } from "next/headers";
 import { CookieBanner } from "./CookieBanner";
 import "./globals.css";
 
+const canonicalOrigin = "https://www.dimana.it";
+
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: "DIMANA",
+  url: canonicalOrigin,
+  logo: `${canonicalOrigin}/dimana-logo.png`,
+  image: `${canonicalOrigin}/og.png`,
+  description:
+    "Siti web, gestionali, database e soluzioni informatiche su misura.",
+  areaServed: {
+    "@type": "AdministrativeArea",
+    name: "Puglia",
+  },
+  sameAs: ["https://www.instagram.com/dimana.digitalcreations/"],
+};
+
 const geist = Geist({
   variable: "--font-geist",
   subsets: ["latin"],
@@ -21,10 +39,36 @@ export async function generateMetadata(): Promise<Metadata> {
   const origin = `${protocol}://${host}`;
 
   return {
-    metadataBase: new URL(origin),
+    metadataBase: new URL(canonicalOrigin),
     title: "DIMANA — Siti web, gestionali e soluzioni informatiche",
     description:
       "Tre competenze, una direzione: siti web, gestionali, database e soluzioni informatiche su misura. Radici pugliesi, progetti ovunque.",
+    applicationName: "DIMANA",
+    keywords: [
+      "sviluppo siti web Puglia",
+      "gestionali su misura",
+      "web app",
+      "database",
+      "automazioni digitali",
+      "DIMANA",
+    ],
+    authors: [{ name: "DIMANA", url: canonicalOrigin }],
+    creator: "DIMANA",
+    publisher: "DIMANA",
+    alternates: {
+      canonical: "/",
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
     icons: {
       icon: "/dimana-icon.png",
       shortcut: "/dimana-icon.png",
@@ -36,6 +80,8 @@ export async function generateMetadata(): Promise<Metadata> {
         "Siti web, gestionali, database e soluzioni informatiche su misura.",
       type: "website",
       locale: "it_IT",
+      siteName: "DIMANA",
+      url: canonicalOrigin,
       images: [
         {
           url: `${origin}/og.png`,
@@ -63,6 +109,10 @@ export default function RootLayout({
   return (
     <html lang="it">
       <body className={`${geist.variable} antialiased`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+        />
         {children}
         <CookieBanner />
       </body>

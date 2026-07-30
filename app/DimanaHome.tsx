@@ -45,7 +45,7 @@ const instagramUrl = "https://www.instagram.com/dimana.digitalcreations/";
  * anche la voce di menu, il bottone dell'hero e la numerazione 02 / 03 / 04…
  * delle sezioni successive, che qui scala di uno.
  */
-const SHOW_PROJECTS = false;
+const SHOW_PROJECTS = true;
 
 /** Numero delle sezioni dopo "Selected work": scala di uno quando è nascosta. */
 const sectionIndex = (n: number) => String(SHOW_PROJECTS ? n : n - 1).padStart(2, "0");
@@ -296,7 +296,7 @@ export function DimanaHome() {
     const onBeforeUnload = () => {
       try {
         sessionStorage.removeItem("dimana_loader_played");
-      } catch (e) {}
+      } catch {}
     };
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
@@ -308,13 +308,13 @@ export function DimanaHome() {
     let hasPlayed = false;
     try {
       hasPlayed = !!sessionStorage.getItem("dimana_loader_played");
-    } catch (e) {}
+    } catch {}
 
     if (hasPlayed) {
       const loader = document.querySelector(".dimana-loader") as HTMLElement;
       if (loader) loader.style.display = "none";
-      setIsLoading(false);
-      return;
+      const hideLoader = window.requestAnimationFrame(() => setIsLoading(false));
+      return () => window.cancelAnimationFrame(hideLoader);
     }
 
     document.body.classList.add("loader-active");
@@ -323,7 +323,7 @@ export function DimanaHome() {
       setIsLoading(false);
       try {
         sessionStorage.setItem("dimana_loader_played", "true");
-      } catch (e) {}
+      } catch {}
     }, 2920);
 
     return () => {
