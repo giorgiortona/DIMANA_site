@@ -23,10 +23,8 @@ import {
   ChartNoAxesCombined,
   Check,
   Code2,
-  Menu,
   Scale,
   Sparkles,
-  X,
 } from "lucide-react";
 import {
   type MouseEvent as ReactMouseEvent,
@@ -37,6 +35,7 @@ import {
 } from "react";
 import { AuroraBackground } from "./AuroraBackground";
 import { CookiePreferencesButton } from "./CookieBanner";
+import { MobileMenu } from "./MobileMenu";
 
 const instagramUrl = "https://www.instagram.com/dimana.digitalcreations/";
 
@@ -49,6 +48,13 @@ const SHOW_PROJECTS = false;
 
 /** Numero delle sezioni dopo "Selected work": scala di uno quando è nascosta. */
 const sectionIndex = (n: number) => String(SHOW_PROJECTS ? n : n - 1).padStart(2, "0");
+
+const mobileMenuItems = [
+  { href: "#studio", label: "Lo studio" },
+  ...(SHOW_PROJECTS ? [{ href: "#progetti", label: "Progetti" }] : []),
+  { href: "#metodo", label: "Metodo" },
+  { href: "#faq", label: "FAQ" },
+];
 
 const disciplines = [
   {
@@ -273,7 +279,6 @@ const heroIntro = (delay: number) => ({
 
 export function DimanaHome() {
   const [isLoading, setIsLoading] = useState(true);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [onDark, setOnDark] = useState(true);
   const reducedMotion = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
@@ -367,24 +372,6 @@ export function DimanaHome() {
       observer?.disconnect();
     };
   }, []);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
-    };
-    const closeOnDesktop = () => {
-      if (window.innerWidth > 980) setMenuOpen(false);
-    };
-
-    document.addEventListener("keydown", closeOnEscape);
-    window.addEventListener("resize", closeOnDesktop);
-    return () => {
-      document.removeEventListener("keydown", closeOnEscape);
-      window.removeEventListener("resize", closeOnDesktop);
-    };
-  }, [menuOpen]);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -705,42 +692,7 @@ export function DimanaHome() {
           Parliamone <ArrowUpRight size={16} aria-hidden="true" />
         </MagneticLink>
 
-        <button
-          className="menu-button"
-          aria-label={menuOpen ? "Chiudi menu" : "Apri menu"}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-navigation"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          {menuOpen ? <X /> : <Menu />}
-        </button>
-
-        <AnimatePresence>
-          {menuOpen && (
-            <motion.nav
-              id="mobile-navigation"
-              className="mobile-nav"
-              aria-label="Navigazione mobile"
-              initial={{ opacity: 0, y: -14, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.985 }}
-              transition={{ duration: 0.34, ease: EASE_CSS }}
-            >
-              {["studio", ...(SHOW_PROJECTS ? ["progetti"] : []), "metodo", "faq"].map(
-                (item) => (
-                  <a key={item} href={`#${item}`} onClick={() => setMenuOpen(false)}>
-                    {item === "studio"
-                      ? "Lo studio"
-                      : item[0].toUpperCase() + item.slice(1)}
-                  </a>
-                ),
-              )}
-              <a href={instagramUrl} target="_blank" rel="noreferrer">
-                Instagram <ArrowUpRight size={18} />
-              </a>
-            </motion.nav>
-          )}
-        </AnimatePresence>
+        <MobileMenu items={mobileMenuItems} instagramUrl={instagramUrl} />
       </header>
 
       <section className="hero" id="top" ref={heroRef} data-dark>
