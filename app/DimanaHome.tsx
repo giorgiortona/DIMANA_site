@@ -723,8 +723,8 @@ export function DimanaHome() {
               animate={loaderVisible ? "hidden" : "visible"}
             >
               Siti web, gestionali, database e soluzioni informatiche su misura.
-              Un ingegnere, un giurista e un economista: tre prospettive, una sola
-              direzione.
+              Uniamo competenze diverse per curare ogni aspetto del progetto,
+              dall’idea alla crescita.
             </motion.p>
             <motion.div
               className="hero-actions"
