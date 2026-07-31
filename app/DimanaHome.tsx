@@ -369,7 +369,45 @@ export function DimanaHome() {
   }, []);
 
   useEffect(() => {
+    if (!menuOpen) return;
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    const closeOnDesktop = () => {
+      if (window.innerWidth > 980) setMenuOpen(false);
+    };
+
+    document.addEventListener("keydown", closeOnEscape);
+    window.addEventListener("resize", closeOnDesktop);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("resize", closeOnDesktop);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
     if (reducedMotion) return;
+
+    // Su touch lo scroll nativo è più stabile e consuma meno batteria. Lenis
+    // resta sul desktop, dove rifinisce rotella e trackpad.
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      const onNativeAnchorClick = (event: Event) => {
+        const anchor = (event.target as Element | null)?.closest?.(
+          'a[href^="#"]',
+        ) as HTMLAnchorElement | null;
+        if (!anchor) return;
+        const target = document.querySelector(anchor.getAttribute("href") ?? "");
+        if (!target) return;
+        event.preventDefault();
+        const headerOffset = window.innerWidth <= 680 ? 78 : 96;
+        const top =
+          target.getBoundingClientRect().top + window.scrollY - headerOffset;
+        window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+      };
+      document.addEventListener("click", onNativeAnchorClick);
+      return () => document.removeEventListener("click", onNativeAnchorClick);
+    }
 
     const lenis = new Lenis({
       duration: 1.15,
@@ -479,7 +517,7 @@ export function DimanaHome() {
   }, [reducedMotion]);
 
   useEffect(() => {
-    if (reducedMotion) return;
+    if (reducedMotion || window.matchMedia("(pointer: coarse)").matches) return;
     const onPointerMove = (event: PointerEvent) => {
       cursorX.set(event.clientX - 8);
       cursorY.set(event.clientY - 8);
@@ -671,29 +709,38 @@ export function DimanaHome() {
           className="menu-button"
           aria-label={menuOpen ? "Chiudi menu" : "Apri menu"}
           aria-expanded={menuOpen}
+          aria-controls="mobile-navigation"
           onClick={() => setMenuOpen((open) => !open)}
         >
           {menuOpen ? <X /> : <Menu />}
         </button>
 
-        <motion.div
-          className="mobile-nav"
-          initial={false}
-          animate={menuOpen ? "open" : "closed"}
-          variants={{
-            open: { opacity: 1, y: 0, pointerEvents: "auto" },
-            closed: { opacity: 0, y: -18, pointerEvents: "none" },
-          }}
-        >
-          {["studio", ...(SHOW_PROJECTS ? ["progetti"] : []), "metodo", "faq"].map((item) => (
-            <a key={item} href={`#${item}`} onClick={() => setMenuOpen(false)}>
-              {item === "studio" ? "Lo studio" : item[0].toUpperCase() + item.slice(1)}
-            </a>
-          ))}
-          <a href={instagramUrl} target="_blank" rel="noreferrer">
-            Instagram <ArrowUpRight size={18} />
-          </a>
-        </motion.div>
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.nav
+              id="mobile-navigation"
+              className="mobile-nav"
+              aria-label="Navigazione mobile"
+              initial={{ opacity: 0, y: -14, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.985 }}
+              transition={{ duration: 0.34, ease: EASE_CSS }}
+            >
+              {["studio", ...(SHOW_PROJECTS ? ["progetti"] : []), "metodo", "faq"].map(
+                (item) => (
+                  <a key={item} href={`#${item}`} onClick={() => setMenuOpen(false)}>
+                    {item === "studio"
+                      ? "Lo studio"
+                      : item[0].toUpperCase() + item.slice(1)}
+                  </a>
+                ),
+              )}
+              <a href={instagramUrl} target="_blank" rel="noreferrer">
+                Instagram <ArrowUpRight size={18} />
+              </a>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </header>
 
       <section className="hero" id="top" ref={heroRef} data-dark>

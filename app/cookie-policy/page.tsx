@@ -49,13 +49,13 @@ export default function CookiePolicyPage() {
             </thead>
             <tbody>
               <tr>
-                <td>dimana:consenso-cookie</td>
-                <td>Tecnico (local storage)</td>
-                <td>
+                <td data-label="Nome">dimana:consenso-cookie</td>
+                <td data-label="Tipo">Tecnico (local storage)</td>
+                <td data-label="A cosa serve">
                   Ricorda la scelta fatta nel banner, così non te la chiediamo a
                   ogni visita.
                 </td>
-                <td>12 mesi</td>
+                <td data-label="Durata">12 mesi</td>
               </tr>
             </tbody>
           </table>
