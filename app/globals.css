@@ -45,10 +45,11 @@ body.loader-active {
   overflow: hidden;
 }
 
-body,
+/* Cursor hiding removed to show native arrow */
+
 a,
 button {
-  cursor: default;
+  cursor: pointer;
 }
 
 a,
@@ -149,62 +150,144 @@ button {
 
 .loader-mark {
   position: relative;
-  width: min(440px, 82vw);
-  aspect-ratio: 1;
-  margin-block: -13%;
+  width: min(560px, 88vw);
+  height: min(310px, 49vw);
+  min-height: 235px;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
 }
 
-.logo-layer {
+.loader-star-stage {
+  position: absolute;
+  z-index: 4;
+  width: clamp(142px, 25vw, 190px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  will-change: opacity;
+}
+
+.loader-star-ink,
+.loader-star-complete {
   position: absolute;
   inset: 0;
-  will-change: transform, opacity, clip-path;
-}
-
-.logo-layer img {
   width: 100%;
   height: 100%;
+}
+
+.loader-star-ink {
+  z-index: 1;
+  overflow: hidden;
+  -webkit-mask: url("/dimana-icon.png") center / contain no-repeat;
+  mask: url("/dimana-icon.png") center / contain no-repeat;
+}
+
+.loader-star-ink svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.loader-star-ink path {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 92;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  will-change: stroke-dashoffset;
+}
+
+.loader-star-complete {
+  z-index: 2;
+  will-change: opacity;
+}
+
+.loader-star-complete img {
+  width: 100%;
+  height: 100%;
+  display: block;
   object-fit: contain;
 }
 
-/* Ritagli sul wordmark (che non contiene la stella): le finestre isolano
-   la D, "mana" e il payoff. I margini cadono su zone vuote dell'immagine. */
-.logo-layer-d {
-  clip-path: inset(33% 71% 41% 8%);
-}
-
-.logo-layer-mana {
-  clip-path: inset(37% 6% 41% 36%);
-}
-
-.logo-layer-payoff {
-  clip-path: inset(57% 6% 35% 44%);
-}
-
-/* La stella cresce dal proprio centro, non entra da un bordo. */
-.logo-layer-star {
-  transform-origin: 31.2% 53.2%;
-}
-
-.star-flash {
+.loader-star-orbit {
   position: absolute;
-  left: 31.2%;
-  top: 53.2%;
-  width: 40%;
-  aspect-ratio: 1;
-  margin: -20% 0 0 -20%;
+  z-index: 1;
+  border: 1px solid rgba(80, 108, 246, 0.2);
   border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(134, 216, 255, 0.8),
-    rgba(80, 108, 246, 0.32) 45%,
-    transparent 70%
-  );
-  filter: blur(22px);
+  will-change: transform, opacity;
+}
+
+.loader-star-orbit-a {
+  width: clamp(250px, 45vw, 360px);
+  aspect-ratio: 1.75;
+}
+
+.loader-star-orbit-b {
+  width: clamp(205px, 35vw, 280px);
+  aspect-ratio: 1;
+}
+
+.loader-star-orbit-a span {
+  position: absolute;
+  left: 13%;
+  top: 4%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow:
+    0 0 0 7px rgba(80, 108, 246, 0.08),
+    0 0 22px rgba(80, 108, 246, 0.48);
+}
+
+.loader-star-glint {
+  position: absolute;
+  z-index: 6;
+  width: 18px;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow:
+    0 0 8px #fff,
+    0 0 20px rgba(134, 216, 255, 0.92),
+    0 0 38px rgba(80, 108, 246, 0.55);
+  transform: rotate(45deg);
   pointer-events: none;
 }
 
+.loader-star-glint::before,
+.loader-star-glint::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 36px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.loader-star-glint::after {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.loader-lockup {
+  position: absolute;
+  z-index: 5;
+  width: min(520px, 84vw);
+  will-change: transform, opacity, filter;
+}
+
+.loader-lockup img {
+  width: 100%;
+  height: auto;
+  display: block;
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 20px 34px rgba(80, 108, 246, 0.12));
+}
+
 .loader-caption {
-  margin: 12px 0 24px;
+  margin: 6px 0 24px;
   color: var(--blue-deep);
   font-size: 10px;
   font-weight: 780;
@@ -1280,6 +1363,8 @@ button {
 
 .offer {
   position: relative;
+  /* Le tre schede restano alte uguali anche se un testo è più lungo. */
+  height: 100%;
   min-height: 460px;
   display: flex;
   flex-direction: column;
@@ -1576,7 +1661,8 @@ button {
   gap: 25px;
 }
 
-.footer-links a {
+.footer-links a,
+.cookie-preferences {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1584,6 +1670,337 @@ button {
   font-size: 11px;
   font-weight: 700;
   text-decoration: none;
+}
+
+/* Il link "Preferenze cookie" è un bottone: deve sembrare un link. */
+.cookie-preferences {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: color 0.35s var(--ease);
+}
+
+.footer-links a:hover,
+.cookie-preferences:hover {
+  color: var(--blue);
+}
+
+/* Banner di consenso: sta in basso, non copre la pagina e non intrappola. */
+.cookie-banner {
+  position: fixed;
+  z-index: 200;
+  left: 24px;
+  bottom: 24px;
+  width: min(560px, calc(100% - 48px));
+  display: grid;
+  gap: 20px;
+  padding: 26px 28px;
+  color: #eaf0ff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 26px;
+  background: rgba(12, 18, 46, 0.94);
+  box-shadow: 0 30px 80px rgba(4, 8, 28, 0.42);
+}
+
+.cookie-banner h2 {
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.cookie-banner p {
+  margin: 0;
+  color: rgba(226, 233, 255, 0.78);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cookie-banner a {
+  color: #8ce4ff;
+  text-decoration: none;
+  font-weight: 650;
+}
+
+.cookie-banner a:hover {
+  text-decoration: underline;
+}
+
+.cookie-options {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cookie-option {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.cookie-option strong {
+  display: block;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cookie-option span {
+  display: block;
+  margin-top: 3px;
+  color: rgba(226, 233, 255, 0.66);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cookie-option input[type="checkbox"] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+
+.cookie-always {
+  flex: none;
+  margin-top: 2px;
+  color: rgba(226, 233, 255, 0.5);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cookie-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cookie-actions .button {
+  min-height: 46px;
+  padding: 0 20px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Accettare e rifiutare hanno lo stesso peso: cambia solo il colore. */
+.button-ghost {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.button-ghost:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.cookie-link {
+  margin-left: auto;
+  padding: 8px 2px;
+  border: 0;
+  background: none;
+  color: rgba(226, 233, 255, 0.72);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cookie-link:hover {
+  color: #fff;
+}
+
+/* Pagine legali: nessuna animazione, solo testo leggibile. */
+.legal-page {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  padding-block: 40px 90px;
+  background: var(--paper);
+}
+
+.legal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--line);
+}
+
+.legal-back {
+  color: #53658f;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.legal-back:hover {
+  color: var(--blue);
+}
+
+.legal-body {
+  max-width: 760px;
+  margin: 64px 0 0;
+}
+
+.legal-body h1 {
+  margin: 18px 0 0;
+  font-size: clamp(38px, 5vw, 62px);
+  font-weight: 680;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.legal-intro {
+  margin: 28px 0 0;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.legal-updated {
+  margin: 14px 0 0;
+  color: #7180a4;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.legal-body section {
+  margin-top: 52px;
+}
+
+.legal-body h2 {
+  margin: 0 0 14px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.legal-body h3 {
+  margin: 26px 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.legal-body p,
+.legal-body li {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.legal-body p {
+  margin: 0 0 12px;
+}
+
+.legal-body ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+
+.legal-body strong {
+  color: var(--ink);
+}
+
+.legal-body a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal-table {
+  margin: 18px 0 20px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.legal-table table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+}
+
+.legal-table th,
+.legal-table td {
+  padding: 14px 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+.legal-table th {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.legal-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.legal-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin-top: 80px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+  color: #7180a4;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.legal-footer a {
+  color: #53658f;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.legal-footer a:hover {
+  color: var(--blue);
+}
+
+@media (max-width: 680px) {
+  .cookie-banner {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    padding: 22px 20px;
+    border-radius: 22px;
+  }
+
+  .cookie-actions .button {
+    flex: 1 1 140px;
+  }
+
+  .cookie-link {
+    margin-left: 0;
+  }
+
+  .legal-body {
+    margin-top: 44px;
+  }
 }
 
 @keyframes ambient-drift {
@@ -2040,7 +2457,6 @@ button {
     transition-duration: 0.01ms !important;
   }
 
-  .page-reveal,
   .cursor-dot {
     display: none;
   }

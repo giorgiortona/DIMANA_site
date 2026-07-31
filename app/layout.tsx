@@ -1,7 +1,26 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { headers } from "next/headers";
+import { CookieBanner } from "./CookieBanner";
 import "./globals.css";
+
+const canonicalOrigin = "https://dimana.it";
+
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: "DIMANA",
+  url: canonicalOrigin,
+  logo: `${canonicalOrigin}/dimana-logo.png`,
+  image: `${canonicalOrigin}/og.png`,
+  description:
+    "Siti web, gestionali, database e soluzioni informatiche su misura.",
+  areaServed: {
+    "@type": "AdministrativeArea",
+    name: "Puglia",
+  },
+  sameAs: ["https://www.instagram.com/dimana.digitalcreations/"],
+};
 
 const geist = Geist({
   variable: "--font-geist",
@@ -20,35 +39,63 @@ export async function generateMetadata(): Promise<Metadata> {
   const origin = `${protocol}://${host}`;
 
   return {
-    metadataBase: new URL(origin),
-    title: "DIMANA — Digital Creations in Puglia",
+    metadataBase: new URL(canonicalOrigin),
+    title: "DIMANA — Siti web, gestionali e soluzioni informatiche",
     description:
-      "Tre competenze, una direzione: soluzioni digitali su misura per le attività pugliesi.",
+      "Tre competenze, una direzione: siti web, gestionali, database e soluzioni informatiche su misura. Radici pugliesi, progetti ovunque.",
+    applicationName: "DIMANA",
+    keywords: [
+      "sviluppo siti web Puglia",
+      "gestionali su misura",
+      "web app",
+      "database",
+      "automazioni digitali",
+      "DIMANA",
+    ],
+    authors: [{ name: "DIMANA", url: canonicalOrigin }],
+    creator: "DIMANA",
+    publisher: "DIMANA",
+    alternates: {
+      canonical: "/",
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
     icons: {
       icon: "/dimana-icon.png",
       shortcut: "/dimana-icon.png",
       apple: "/dimana-icon.png",
     },
     openGraph: {
-      title: "DIMANA — Idee locali. Impatto digitale.",
+      title: "DIMANA — Idee ambiziose. Impatto digitale.",
       description:
-        "Siti web, identità e soluzioni digitali pensate in Puglia.",
+        "Siti web, gestionali, database e soluzioni informatiche su misura.",
       type: "website",
       locale: "it_IT",
+      siteName: "DIMANA",
+      url: canonicalOrigin,
       images: [
         {
           url: `${origin}/og.png`,
           width: 1792,
           height: 1024,
-          alt: "DIMANA — Idee locali. Impatto digitale.",
+          alt: "DIMANA — Idee ambiziose. Impatto digitale.",
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: "DIMANA — Idee locali. Impatto digitale.",
+      title: "DIMANA — Idee ambiziose. Impatto digitale.",
       description:
-        "Siti web, identità e soluzioni digitali pensate in Puglia.",
+        "Siti web, gestionali, database e soluzioni informatiche su misura.",
       images: [`${origin}/og.png`],
     },
   };
@@ -61,7 +108,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="it">
-      <body className={`${geist.variable} antialiased`}>{children}</body>
+      <body className={`${geist.variable} antialiased`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+        />
+        {children}
+        <CookieBanner />
+      </body>
     </html>
   );
 }
