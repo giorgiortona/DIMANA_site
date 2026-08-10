@@ -14,7 +14,7 @@ const organizationSchema = {
   logo: `${canonicalOrigin}/dimana-logo.png`,
   image: `${canonicalOrigin}/og.png`,
   description:
-    "Siti web, gestionali, database e soluzioni informatiche su misura.",
+    "Siti web, gestionali, software e contenuti social con intelligenza artificiale su misura.",
   areaServed: {
     "@type": "AdministrativeArea",
     name: "Puglia",
@@ -42,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(canonicalOrigin),
     title: "DIMANA — Siti web, gestionali e soluzioni informatiche",
     description:
-      "Tre competenze, una direzione: siti web, gestionali, database e soluzioni informatiche su misura. Radici pugliesi, progetti ovunque.",
+      "Siti web, gestionali, database, Reel, video TikTok e contenuti social con intelligenza artificiale su misura.",
     applicationName: "DIMANA",
     keywords: [
       "sviluppo siti web Puglia",
@@ -50,6 +50,9 @@ export async function generateMetadata(): Promise<Metadata> {
       "web app",
       "database",
       "automazioni digitali",
+      "creazione Reel Instagram",
+      "video TikTok personalizzati",
+      "contenuti social intelligenza artificiale",
       "DIMANA",
     ],
     authors: [{ name: "DIMANA", url: canonicalOrigin }],
@@ -77,7 +80,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title: "DIMANA — Idee ambiziose. Impatto digitale.",
       description:
-        "Siti web, gestionali, database e soluzioni informatiche su misura.",
+        "Siti web, software e contenuti social con intelligenza artificiale su misura.",
       type: "website",
       locale: "it_IT",
       siteName: "DIMANA",
@@ -95,7 +98,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title: "DIMANA — Idee ambiziose. Impatto digitale.",
       description:
-        "Siti web, gestionali, database e soluzioni informatiche su misura.",
+        "Siti web, software e contenuti social con intelligenza artificiale su misura.",
       images: [`${origin}/og.png`],
     },
   };
