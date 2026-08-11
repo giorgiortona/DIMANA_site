@@ -114,23 +114,32 @@ const offers = [
 
 const aiFormats = [
   {
-    icon: Clapperboard,
-    title: "TikTok & short video",
-    text: "Concept, hook e montaggio verticale pensati per fermare lo scroll.",
-    format: "9:16",
+    icon: Camera,
+    eyebrow: "AI IMAGERY",
+    title: "Oltre la fotografia.",
+    text: "Creiamo immagini dall’estetica editoriale e cinematografica, costruite intorno al tuo brand. Prodotti, campagne, ambientazioni e concept prendono forma senza i limiti di uno shooting tradizionale.",
+    format: "IMAGERY",
   },
   {
-    icon: Sparkles,
-    title: "Reel personalizzati",
-    text: "Storyboard, movimento e stile costruiti intorno alla tua identità.",
+    icon: Clapperboard,
+    eyebrow: "AI MOTION",
+    title: "Video senza confini.",
+    text: "Trasformiamo un’idea in video cinematografici e immersivi, dando vita a scene, mondi e atmosfere che non sarebbe possibile girare. Ogni sequenza nasce da una direzione creativa precisa.",
     format: "MOTION",
   },
   {
-    icon: Camera,
-    title: "Post & caroselli",
-    text: "Visual, copy e format coordinati per un feed riconoscibile.",
-    format: "SOCIAL",
+    icon: Sparkles,
+    eyebrow: "CREATIVE DIRECTION",
+    title: "L’AI non basta.",
+    text: "La tecnologia può generare qualsiasi cosa. La differenza sta nel sapere cosa creare. Dall’idea alla direzione visiva, costruiamo concept coerenti, distintivi e riconoscibili per dare al tuo brand una nuova dimensione.",
+    format: "DIRECTION",
   },
+];
+
+const aiPrinciples = [
+  ["IMAGINE.", "Pensiamo oltre ciò che esiste."],
+  ["CREATE.", "Trasformiamo l’idea in immagine."],
+  ["DIRECT.", "Diamo alla tecnologia una visione."],
 ];
 
 const faqs = [
@@ -160,9 +169,9 @@ const faqs = [
       "Sì. Non consegniamo soltanto pagine: mettiamo a fuoco il messaggio, il percorso dell’utente, gli aspetti legali essenziali e gli obiettivi di business.",
   },
   {
-    question: "Realizzate anche contenuti social con l’intelligenza artificiale?",
+    question: "Che tipo di contenuti realizzate con l’intelligenza artificiale?",
     answer:
-      "Sì. Creiamo video TikTok, Reel, post e caroselli personalizzati. L’intelligenza artificiale accelera la produzione, ma concept, direzione creativa, ritmo e rifinitura restano guidati da noi e dall’identità del cliente.",
+      "Creiamo immagini di prodotto, campagne, ambientazioni, concept visivi e video cinematografici. L’intelligenza artificiale è lo strumento: idea, direzione creativa, stile e rifinitura restano guidati da noi e dall’identità del cliente.",
   },
 ];
 
@@ -982,127 +991,11 @@ export function DimanaHome() {
         </div>
       </section>
 
-      <section className="ai-section" id="creazioni-ai" data-dark>
-        <div className="ai-grid" aria-hidden="true" />
-        <div className="ai-orb ai-orb-one" aria-hidden="true" />
-        <div className="ai-orb ai-orb-two" aria-hidden="true" />
-
-        <div className="shell ai-layout">
-          <div className="ai-copy">
-            <Reveal>
-              <span className="section-index">
-                {sectionIndex(5)} / CREAZIONI AI
-              </span>
-              <h2>
-                Contenuti AI.<br />
-                <em>Direzione umana.</em>
-              </h2>
-              <p className="ai-intro">
-                Trasformiamo idee, prodotti e attività in contenuti social che
-                hanno un’identità precisa. L’AI accelera il processo; concept,
-                gusto e racconto restano su misura.
-              </p>
-              <MagneticLink href={instagramUrl} external className="ai-cta">
-                Costruiamo il tuo format <ArrowUpRight size={17} />
-              </MagneticLink>
-            </Reveal>
-
-            <div className="ai-format-list">
-              {aiFormats.map((format, index) => (
-                <Reveal key={format.title} delay={index * 0.07}>
-                  <motion.article
-                    className="ai-format"
-                    whileHover={{ x: 8 }}
-                    transition={{ duration: 0.4, ease: EASE_CSS }}
-                  >
-                    <span className="ai-format-icon">
-                      <format.icon size={19} aria-hidden="true" />
-                    </span>
-                    <div>
-                      <h3>{format.title}</h3>
-                      <p>{format.text}</p>
-                    </div>
-                    <span className="ai-format-tag">{format.format}</span>
-                  </motion.article>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-
-          <Reveal className="ai-stage">
-            <div className="ai-stage-ring ai-stage-ring-one" aria-hidden="true" />
-            <div className="ai-stage-ring ai-stage-ring-two" aria-hidden="true" />
-
-            <motion.div
-              className="ai-phone"
-              aria-hidden="true"
-              animate={
-                reducedMotion
-                  ? undefined
-                  : { y: [0, -12, 0], rotate: [-5, -3.8, -5] }
-              }
-              transition={{
-                duration: 6.5,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            >
-              <div className="ai-phone-screen">
-                <div className="ai-phone-topline">
-                  <span>DIMANA / AI CREATION</span>
-                  <span>9:16</span>
-                </div>
-                <div className="ai-phone-copy">
-                  <small>REEL PERSONALIZZATI</small>
-                  <strong>
-                    Una storia.<br />Il tuo ritmo.
-                  </strong>
-                </div>
-                <span className="ai-play">
-                  <Play size={18} fill="currentColor" />
-                </span>
-                <div className="ai-phone-caption">
-                  <span>Concept</span>
-                  <span>Motion</span>
-                  <span>Sound</span>
-                </div>
-              </div>
-            </motion.div>
-
-            <motion.div
-              className="ai-float-card ai-float-post"
-              aria-hidden="true"
-              animate={reducedMotion ? undefined : { y: [0, 10, 0], rotate: [7, 5, 7] }}
-              transition={{ duration: 5.4, repeat: Infinity, ease: "easeInOut" }}
-            >
-              <span>POST</span>
-              <strong>Visual che parlano prima del copy.</strong>
-              <i>01 / 03</i>
-            </motion.div>
-
-            <motion.div
-              className="ai-float-card ai-float-short"
-              aria-hidden="true"
-              animate={reducedMotion ? undefined : { y: [0, -9, 0], rotate: [-8, -6, -8] }}
-              transition={{ duration: 5.9, repeat: Infinity, ease: "easeInOut" }}
-            >
-              <span className="ai-mini-play">
-                <Play size={13} fill="currentColor" />
-              </span>
-              <div>
-                <small>SHORT VIDEO</small>
-                <strong>Hook. Ritmo. Memoria.</strong>
-              </div>
-            </motion.div>
-          </Reveal>
-        </div>
-      </section>
-
       <section className="offers-section">
         <div className="shell">
           <Reveal className="section-heading section-heading-row">
             <div>
-              <span className="section-index">{sectionIndex(6)} / COSA FACCIAMO</span>
+              <span className="section-index">{sectionIndex(5)} / COSA FACCIAMO</span>
               <h2>Non solo siti.<br />Software che lavora.</h2>
             </div>
             <p>
@@ -1138,6 +1031,148 @@ export function DimanaHome() {
             ))}
           </div>
         </div>
+      </section>
+
+      <section className="ai-section" id="creazioni-ai" data-dark>
+        <div className="ai-grid" aria-hidden="true" />
+        <div className="ai-orb ai-orb-one" aria-hidden="true" />
+        <div className="ai-orb ai-orb-two" aria-hidden="true" />
+
+        <div className="shell ai-layout">
+          <div className="ai-copy">
+            <Reveal>
+              <span className="section-index">
+                {sectionIndex(6)} / AI CREATION
+              </span>
+              <h2>
+                Immagini che<br />
+                <em>non esistono.</em>
+              </h2>
+              <div className="ai-intro">
+                <p>
+                  Creiamo immagini e video attraverso l’intelligenza artificiale,
+                  trasformando idee e concept in scenari visivi unici.
+                </p>
+                <p>
+                  Dalla fotografia di prodotto alle campagne più visionarie,
+                  sviluppiamo contenuti esteticamente ricercati, realistici e
+                  impossibili da ottenere con una produzione tradizionale.
+                </p>
+              </div>
+              <p className="ai-vision">
+                L’AI è la tecnologia.<br />
+                <strong>La visione è nostra.</strong>
+              </p>
+              <MagneticLink href={instagramUrl} external className="ai-cta">
+                Scopri le creazioni <ArrowUpRight size={17} />
+              </MagneticLink>
+            </Reveal>
+          </div>
+
+          <Reveal className="ai-stage">
+            <div className="ai-stage-ring ai-stage-ring-one" aria-hidden="true" />
+            <div className="ai-stage-ring ai-stage-ring-two" aria-hidden="true" />
+
+            <motion.div
+              className="ai-phone"
+              aria-hidden="true"
+              animate={
+                reducedMotion
+                  ? undefined
+                  : { y: [0, -12, 0], rotate: [-5, -3.8, -5] }
+              }
+              transition={{
+                duration: 6.5,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+            >
+              <div className="ai-phone-screen">
+                <div className="ai-phone-topline">
+                  <span>DIMANA / AI CREATION</span>
+                  <span>01—03</span>
+                </div>
+                <div className="ai-phone-copy">
+                  <small>BEYOND THE REAL</small>
+                  <strong>
+                    Immagina.<br />Poi rendilo reale.
+                  </strong>
+                </div>
+                <span className="ai-play">
+                  <Play size={18} fill="currentColor" />
+                </span>
+                <div className="ai-phone-caption">
+                  <span>Imagine</span>
+                  <span>Create</span>
+                  <span>Direct</span>
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div
+              className="ai-float-card ai-float-post"
+              aria-hidden="true"
+              animate={reducedMotion ? undefined : { y: [0, 10, 0], rotate: [7, 5, 7] }}
+              transition={{ duration: 5.4, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <span>AI IMAGERY</span>
+              <strong>Oltre il reale.</strong>
+              <i>01 / 03</i>
+            </motion.div>
+
+            <motion.div
+              className="ai-float-card ai-float-short"
+              aria-hidden="true"
+              animate={reducedMotion ? undefined : { y: [0, -9, 0], rotate: [-8, -6, -8] }}
+              transition={{ duration: 5.9, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <span className="ai-mini-play">
+                <Play size={13} fill="currentColor" />
+              </span>
+              <div>
+                <small>AI MOTION</small>
+                <strong>Video senza confini.</strong>
+              </div>
+            </motion.div>
+          </Reveal>
+        </div>
+
+        <div className="shell ai-services-list">
+          {aiFormats.map((format, index) => (
+            <Reveal key={format.title} delay={index * 0.07}>
+              <motion.article
+                className="ai-format"
+                whileHover={{ y: -8 }}
+                transition={{ duration: 0.45, ease: EASE_CSS }}
+              >
+                <div className="ai-format-topline">
+                  <span className="ai-format-icon">
+                    <format.icon size={19} aria-hidden="true" />
+                  </span>
+                  <span className="ai-format-tag">{format.format}</span>
+                </div>
+                <span className="ai-format-eyebrow">{format.eyebrow}</span>
+                <h3>{format.title}</h3>
+                <p>{format.text}</p>
+                <a href={instagramUrl} target="_blank" rel="noreferrer">
+                  Explore <ArrowUpRight size={15} />
+                </a>
+              </motion.article>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal className="shell ai-principles">
+          <span className="ai-principles-label">DIMANA / AI CREATION</span>
+          <div className="ai-principles-grid">
+            {aiPrinciples.map(([title, text]) => (
+              <div className="ai-principle" key={title}>
+                <strong>{title}</strong>
+                <span>{text}</span>
+              </div>
+            ))}
+          </div>
+        </Reveal>
       </section>
 
       <section className="faq-section shell" id="faq">

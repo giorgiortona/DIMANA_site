@@ -14,7 +14,7 @@ const organizationSchema = {
   logo: `${canonicalOrigin}/dimana-logo.png`,
   image: `${canonicalOrigin}/og.png`,
   description:
-    "Siti web, gestionali, software e contenuti social con intelligenza artificiale su misura.",
+    "Siti web, software, immagini e video con intelligenza artificiale e direzione creativa su misura.",
   areaServed: {
     "@type": "AdministrativeArea",
     name: "Puglia",
@@ -42,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(canonicalOrigin),
     title: "DIMANA — Siti web, gestionali e soluzioni informatiche",
     description:
-      "Siti web, gestionali, database, Reel, video TikTok e contenuti social con intelligenza artificiale su misura.",
+      "Siti web, software, AI imagery, video cinematografici e direzione creativa su misura.",
     applicationName: "DIMANA",
     keywords: [
       "sviluppo siti web Puglia",
@@ -53,6 +53,9 @@ export async function generateMetadata(): Promise<Metadata> {
       "creazione Reel Instagram",
       "video TikTok personalizzati",
       "contenuti social intelligenza artificiale",
+      "AI imagery",
+      "video AI cinematografici",
+      "direzione creativa AI",
       "DIMANA",
     ],
     authors: [{ name: "DIMANA", url: canonicalOrigin }],
@@ -80,7 +83,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title: "DIMANA — Idee ambiziose. Impatto digitale.",
       description:
-        "Siti web, software e contenuti social con intelligenza artificiale su misura.",
+        "Siti web, software, immagini e video con intelligenza artificiale e direzione creativa.",
       type: "website",
       locale: "it_IT",
       siteName: "DIMANA",
@@ -98,7 +101,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title: "DIMANA — Idee ambiziose. Impatto digitale.",
       description:
-        "Siti web, software e contenuti social con intelligenza artificiale su misura.",
+        "Siti web, software, immagini e video con intelligenza artificiale e direzione creativa.",
       images: [`${origin}/og.png`],
     },
   };
