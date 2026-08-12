@@ -1036,8 +1036,9 @@ export function DimanaHome() {
                 {sectionIndex(6)} / AI CREATION
               </span>
               <h2>
-                Trasforma le tue idee<br />
-                <em>in contenuti reali.</em>
+                <span>Trasforma</span>
+                <span>le tue idee in</span>
+                <em>contenuti reali.</em>
               </h2>
               <div className="ai-intro">
                 <p>

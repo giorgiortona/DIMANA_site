@@ -1413,10 +1413,16 @@ body.mobile-menu-open {
 .ai-copy h2 {
   margin: 28px 0 0;
   color: #fff;
-  font-size: clamp(58px, 6.4vw, 96px);
+  font-size: clamp(54px, 5.4vw, 82px);
   font-weight: 590;
   line-height: 0.92;
   letter-spacing: -0.07em;
+}
+
+.ai-copy h2 span,
+.ai-copy h2 em {
+  display: block;
+  white-space: nowrap;
 }
 
 .ai-copy h2 em {
@@ -3189,7 +3195,7 @@ body.mobile-menu-open {
   }
 
   .ai-copy h2 {
-    font-size: clamp(48px, 14vw, 68px);
+    font-size: clamp(42px, 12.2vw, 62px);
   }
 
   .ai-intro {
