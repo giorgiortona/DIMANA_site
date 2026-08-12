@@ -115,31 +115,22 @@ const offers = [
 const aiFormats = [
   {
     icon: Camera,
-    eyebrow: "AI IMAGERY",
     title: "Oltre la fotografia.",
     text: "Creiamo immagini dall’estetica editoriale e cinematografica, costruite intorno al tuo brand. Prodotti, campagne, ambientazioni e concept prendono forma senza i limiti di uno shooting tradizionale.",
-    format: "IMAGERY",
+    format: "AI IMAGERY",
   },
   {
     icon: Clapperboard,
-    eyebrow: "AI MOTION",
     title: "Video senza confini.",
     text: "Trasformiamo un’idea in video cinematografici e immersivi, dando vita a scene, mondi e atmosfere che non sarebbe possibile girare. Ogni sequenza nasce da una direzione creativa precisa.",
-    format: "MOTION",
+    format: "AI MOTION",
   },
   {
     icon: Sparkles,
-    eyebrow: "CREATIVE DIRECTION",
     title: "L’AI non basta.",
     text: "La tecnologia può generare qualsiasi cosa. La differenza sta nel sapere cosa creare. Dall’idea alla direzione visiva, costruiamo concept coerenti, distintivi e riconoscibili per dare al tuo brand una nuova dimensione.",
-    format: "DIRECTION",
+    format: "CREATIVE DIRECTION",
   },
-];
-
-const aiPrinciples = [
-  ["IMAGINE.", "Pensiamo oltre ciò che esiste."],
-  ["CREATE.", "Trasformiamo l’idea in immagine."],
-  ["DIRECT.", "Diamo alla tecnologia una visione."],
 ];
 
 const faqs = [
@@ -1067,6 +1058,27 @@ export function DimanaHome() {
                 Scopri le creazioni <ArrowUpRight size={17} />
               </MagneticLink>
             </Reveal>
+
+            <div className="ai-format-list">
+              {aiFormats.map((format, index) => (
+                <Reveal key={format.title} delay={index * 0.07}>
+                  <motion.article
+                    className="ai-format"
+                    whileHover={{ x: 8 }}
+                    transition={{ duration: 0.4, ease: EASE_CSS }}
+                  >
+                    <span className="ai-format-icon">
+                      <format.icon size={19} aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h3>{format.title}</h3>
+                      <p>{format.text}</p>
+                    </div>
+                    <span className="ai-format-tag">{format.format}</span>
+                  </motion.article>
+                </Reveal>
+              ))}
+            </div>
           </div>
 
           <Reveal className="ai-stage">
@@ -1136,43 +1148,6 @@ export function DimanaHome() {
             </motion.div>
           </Reveal>
         </div>
-
-        <div className="shell ai-services-list">
-          {aiFormats.map((format, index) => (
-            <Reveal key={format.title} delay={index * 0.07}>
-              <motion.article
-                className="ai-format"
-                whileHover={{ y: -8 }}
-                transition={{ duration: 0.45, ease: EASE_CSS }}
-              >
-                <div className="ai-format-topline">
-                  <span className="ai-format-icon">
-                    <format.icon size={19} aria-hidden="true" />
-                  </span>
-                  <span className="ai-format-tag">{format.format}</span>
-                </div>
-                <span className="ai-format-eyebrow">{format.eyebrow}</span>
-                <h3>{format.title}</h3>
-                <p>{format.text}</p>
-                <a href={instagramUrl} target="_blank" rel="noreferrer">
-                  Explore <ArrowUpRight size={15} />
-                </a>
-              </motion.article>
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal className="shell ai-principles">
-          <span className="ai-principles-label">DIMANA / AI CREATION</span>
-          <div className="ai-principles-grid">
-            {aiPrinciples.map(([title, text]) => (
-              <div className="ai-principle" key={title}>
-                <strong>{title}</strong>
-                <span>{text}</span>
-              </div>
-            ))}
-          </div>
-        </Reveal>
       </section>
 
       <section className="faq-section shell" id="faq">
