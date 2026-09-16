@@ -22,7 +22,34 @@ async function render(path = "/") {
   );
 }
 
-test("renders the finished DIMANA homepage with canonical metadata", async () => {
+/**
+ * Il sito si oscura con l'interruttore `SITE_OFFLINE` in `worker/index.ts`.
+ * Mentre è attivo il Worker risponde 503 a qualunque rotta, quindi le verifiche
+ * sui contenuti non hanno niente da controllare: restano qui, ferme, e tornano
+ * attive da sole quando il sito viene rimesso online.
+ */
+const offline = (await render("/")).status === 503;
+const skipWhenOffline = offline ? "sito oscurato (SITE_OFFLINE = true)" : false;
+
+test(
+  "blacks out every route while the site is offline",
+  { skip: offline ? false : "sito online (SITE_OFFLINE = false)" },
+  async () => {
+    const paths = ["/", "/privacy", "/cookie-policy", "/robots.txt", "/sitemap.xml"];
+    const responses = await Promise.all(paths.map((path) => render(path)));
+
+    for (const [index, response] of responses.entries()) {
+      assert.equal(response.status, 503, `${paths[index]} dovrebbe essere oscurata`);
+      assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow");
+      assert.match(response.headers.get("cache-control") ?? "", /no-store/);
+
+      const body = await response.text();
+      assert.doesNotMatch(body, /Idee ambiziose|DIMANA —|Informativa privacy/);
+    }
+  },
+);
+
+test("renders the finished DIMANA homepage with canonical metadata", { skip: skipWhenOffline }, async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
@@ -47,7 +74,7 @@ test("renders the finished DIMANA homepage with canonical metadata", async () =>
   );
 });
 
-test("renders both legal pages", async () => {
+test("renders both legal pages", { skip: skipWhenOffline }, async () => {
   const [privacyResponse, cookieResponse] = await Promise.all([
     render("/privacy"),
     render("/cookie-policy"),
@@ -65,7 +92,7 @@ test("renders both legal pages", async () => {
   assert.match(await cookieResponse.text(), /Cookie policy/);
 });
 
-test("publishes crawlable robots and sitemap routes", async () => {
+test("publishes crawlable robots and sitemap routes", { skip: skipWhenOffline }, async () => {
   const [robotsResponse, sitemapResponse] = await Promise.all([
     render("/robots.txt"),
     render("/sitemap.xml"),

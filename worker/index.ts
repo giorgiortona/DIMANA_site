@@ -2,6 +2,34 @@
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 
+/**
+ * INTERRUTTORE DI OSCURAMENTO.
+ *
+ * Con `true` il sito è oscurato: qualunque richiesta (pagine, robots.txt,
+ * sitemap.xml, asset) riceve una schermata nera con stato 503, e nessun
+ * contenuto reale viene più servito. Il sito sotto `app/` non è toccato:
+ * resta tutto al suo posto, semplicemente non viene raggiunto.
+ *
+ * Per rimettere il sito online: `false` e nuovo deploy.
+ */
+const SITE_OFFLINE = true;
+
+/** Schermata nera servita mentre il sito è oscurato. */
+const OFFLINE_PAGE = `<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Non disponibile</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #000; }
+</style>
+</head>
+<body></body>
+</html>
+`;
+
 interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
@@ -27,6 +55,19 @@ interface ExecutionContext {
 
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    // Prima di ogni altra cosa: se il sito è oscurato non serve nulla.
+    if (SITE_OFFLINE) {
+      return new Response(OFFLINE_PAGE, {
+        status: 503,
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "no-store, must-revalidate",
+          "x-robots-tag": "noindex, nofollow",
+          "retry-after": "86400",
+        },
+      });
+    }
+
     const url = new URL(request.url);
 
     if (url.pathname === "/_vinext/image") {
