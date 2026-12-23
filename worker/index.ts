@@ -12,7 +12,7 @@ import handler from "vinext/server/app-router-entry";
  *
  * Per rimettere il sito online: `false` e nuovo deploy.
  */
-const SITE_OFFLINE = true;
+const SITE_OFFLINE = false;
 
 /** Schermata nera servita mentre il sito è oscurato. */
 const OFFLINE_PAGE = `<!doctype html>
