@@ -167,6 +167,10 @@ button {
   background: var(--paper);
 }
 
+.site-header[data-solid="true"][data-surface-text="ink"] {
+  background: var(--ink);
+}
+
 .site-header > * {
   pointer-events: auto;
 }

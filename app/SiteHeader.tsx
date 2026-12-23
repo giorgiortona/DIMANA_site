@@ -25,7 +25,9 @@ export function SiteHeader() {
       });
       if (!under) return;
       setTone(under.dataset.tone as Tone);
-      setSolid(under.classList.contains("calm"));
+      // La scena AI finisce con del testo: quando si sgancia, scorre anche lui.
+      const leaving = under.id === "pubblicita" && under.getBoundingClientRect().bottom < window.innerHeight;
+      setSolid(leaving || under.classList.contains("calm"));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(read);

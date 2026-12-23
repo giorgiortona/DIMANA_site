@@ -28,13 +28,16 @@ export const CONSENT_EVENT = "dimana:consenso-cookie";
 /** Richiesta di riaprire il banner (link "Preferenze cookie"). */
 export const OPEN_PREFERENCES_EVENT = "dimana:apri-preferenze-cookie";
 
+/** Scelta tenuta in memoria quando il browser non permette di salvarla. */
+let unsaved: string | null = null;
+
 /** Valore grezzo salvato: serve a `useSyncExternalStore`, che confronta stringhe. */
 export function readRawConsent(): string | null {
   try {
-    return window.localStorage.getItem(STORAGE_KEY);
+    return window.localStorage.getItem(STORAGE_KEY) ?? unsaved;
   } catch {
     // localStorage non disponibile (modalità privata, storage pieno).
-    return null;
+    return unsaved;
   }
 }
 
@@ -67,13 +70,15 @@ export function saveConsent(choice: { statistiche: boolean }): Consent {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(consent));
   } catch {
-    // Se non possiamo salvare, la scelta vale per questa sessione e basta.
+    // Se non possiamo salvare, la scelta vale finché la pagina resta aperta.
+    unsaved = JSON.stringify(consent);
   }
   window.dispatchEvent(new Event(CONSENT_EVENT));
   return consent;
 }
 
 export function clearConsent() {
+  unsaved = null;
   try {
     window.localStorage.removeItem(STORAGE_KEY);
   } catch {
