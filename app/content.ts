@@ -53,46 +53,30 @@ export const steps: { id?: string; tone: Tone; title: string[]; text: string }[]
 export const sites: {
   name: string;
   text: string;
-  /** La prima riempie gli schermi larghi; sui telefoni si impilano tutte e tre. */
-  images: [string, string, string];
+  /** Il colore del cliente, che riempie lo schermo. */
+  color: string;
   url?: string;
 }[] = [
   {
     name: "Bagnomaria",
     text: "Lido e cucina sul mare, Santa Maria al Bagno",
-    images: [
-      "/showcase/placeholder-01.jpg",
-      "/showcase/placeholder-02.jpg",
-      "/showcase/placeholder-03.jpg",
-    ],
+    color: "#006f7a",
   },
   {
     name: "Pizza & Co",
     text: "Pizzeria artigianale, Lecce",
-    images: [
-      "/showcase/placeholder-04.jpg",
-      "/showcase/placeholder-05.jpg",
-      "/showcase/placeholder-06.jpg",
-    ],
+    color: "#8e1b1b",
     url: "https://pizzaecolecce.it/",
   },
   {
     name: "Officine Mandolfo",
     text: "Catalogo e configuratore di macchine agricole",
-    images: [
-      "/showcase/placeholder-07.jpg",
-      "/showcase/placeholder-08.jpg",
-      "/showcase/placeholder-09.jpg",
-    ],
+    color: "#08704d",
   },
   {
     name: "AIMANA",
     text: "Piattaforma AI per la finanza delle PMI",
-    images: [
-      "/showcase/placeholder-10.jpg",
-      "/showcase/placeholder-11.jpg",
-      "/showcase/placeholder-12.jpg",
-    ],
+    color: "#2b1a66",
   },
 ];
 
@@ -112,12 +96,6 @@ export const aiFormats = [
     text: "L’AI genera qualsiasi cosa. Noi sappiamo cosa vale la pena creare.",
   },
 ];
-
-/**
- * Filmato a tutto schermo della sezione pubblicità (percorso sotto `public/`).
- * Finché è `null` lo sfondo è generato in tempo reale dal browser.
- */
-export const AI_FILM_SRC: string | null = null;
 
 export const disciplines = [
   { title: "Ingegneria", text: "Tecnologia solida e veloce, costruita per durare." },

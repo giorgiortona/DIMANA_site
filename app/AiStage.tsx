@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { AI_FILM_SRC, aiFormats, aiLines } from "./content";
+import { aiFormats, aiLines } from "./content";
 import {
   createProgram,
   fitCanvas,
@@ -59,7 +59,6 @@ export function AiStage() {
     const canvas = canvasRef.current;
     const lines = Array.from(section.querySelectorAll<HTMLElement>(".ai-line"));
     const details = section.querySelector<HTMLElement>(".ai-details");
-    const veil = section.querySelector<HTMLElement>(".ai-veil");
     const coarse = window.matchMedia("(pointer: coarse)").matches;
     const gl = canvas?.getContext("webgl2", { antialias: false }) ?? null;
     const program = gl ? createProgram(gl, FULLSCREEN_VERTEX, FRAGMENT) : null;
@@ -102,7 +101,6 @@ export function AiStage() {
         details.style.visibility = end > 0 ? "visible" : "hidden";
         details.style.transform = `translate3d(0, ${((1 - end) * 80).toFixed(1)}px, 0)`;
       }
-      if (veil) veil.style.opacity = String(end * 0.7);
 
       if (!canvas || !gl || !program) return;
       mouse.x += (mouse.tx - mouse.x) * 0.06;
@@ -129,14 +127,7 @@ export function AiStage() {
   return (
     <section className="ai" id="pubblicita" ref={sectionRef} data-tone="ink">
       <div className="ai-sticky">
-        {AI_FILM_SRC ? (
-          <>
-            <video className="ai-film" src={AI_FILM_SRC} autoPlay muted loop playsInline aria-hidden="true" />
-            <div className="ai-veil" aria-hidden="true" />
-          </>
-        ) : (
-          <canvas className="stage-canvas" ref={canvasRef} aria-hidden="true" />
-        )}
+        <canvas className="stage-canvas" ref={canvasRef} aria-hidden="true" />
 
         <h2 className="ai-lines">
           {aiLines.map((line) => (

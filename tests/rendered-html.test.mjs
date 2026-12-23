@@ -63,7 +63,7 @@ test("renders the finished DIMANA homepage with canonical metadata", { skip: ski
   assert.match(html, /Pubblicità con l’intelligenza artificiale/);
   assert.match(html, /Più di 10 aziende/);
   for (const site of ["Bagnomaria", "Pizza &amp; Co", "Officine Mandolfo", "AIMANA"]) {
-    assert.ok(html.includes(`<h3>${site}</h3>`), `manca il sito ${site}`);
+    assert.ok(html.includes(`>${site}</h3>`), `manca il sito ${site}`);
   }
   assert.match(html, /href="\/privacy"/);
   assert.match(html, /href="\/cookie-policy"/);
