@@ -14,7 +14,7 @@ const organizationSchema = {
   logo: `${canonicalOrigin}/dimana-logo.png`,
   image: `${canonicalOrigin}/og.png`,
   description:
-    "Siti web, software, immagini e video con intelligenza artificiale e direzione creativa su misura.",
+    "Siti web, pubblicità con l’intelligenza artificiale, software e soluzioni digitali su misura.",
   areaServed: {
     "@type": "AdministrativeArea",
     name: "Puglia",
@@ -40,12 +40,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL(canonicalOrigin),
-    title: "DIMANA — Siti web, gestionali e soluzioni informatiche",
+    title: "DIMANA: siti web, pubblicità con l’AI e soluzioni digitali",
     description:
-      "Siti web, software, AI imagery, video cinematografici e direzione creativa su misura.",
+      "Siti web su misura, pubblicità con l’intelligenza artificiale, gestionali, automazioni e soluzioni digitali di qualunque tipo. Più di 10 aziende lavorano già con noi.",
     applicationName: "DIMANA",
     keywords: [
       "sviluppo siti web Puglia",
+      "pubblicità con intelligenza artificiale",
+      "spot AI",
       "gestionali su misura",
       "web app",
       "database",
@@ -81,9 +83,9 @@ export async function generateMetadata(): Promise<Metadata> {
       apple: "/dimana-icon.png",
     },
     openGraph: {
-      title: "DIMANA — Idee ambiziose. Impatto digitale.",
+      title: "DIMANA: fatti guardare.",
       description:
-        "Siti web, software, immagini e video con intelligenza artificiale e direzione creativa.",
+        "Siti web, pubblicità con l’intelligenza artificiale e soluzioni digitali di qualunque tipo.",
       type: "website",
       locale: "it_IT",
       siteName: "DIMANA",
@@ -91,17 +93,17 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [
         {
           url: `${origin}/og.png`,
-          width: 1792,
-          height: 1024,
-          alt: "DIMANA — Idee ambiziose. Impatto digitale.",
+          width: 1200,
+          height: 630,
+          alt: "DIMANA: fatti guardare.",
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: "DIMANA — Idee ambiziose. Impatto digitale.",
+      title: "DIMANA: fatti guardare.",
       description:
-        "Siti web, software, immagini e video con intelligenza artificiale e direzione creativa.",
+        "Siti web, pubblicità con l’intelligenza artificiale e soluzioni digitali di qualunque tipo.",
       images: [`${origin}/og.png`],
     },
   };
