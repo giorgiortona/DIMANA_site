@@ -44,7 +44,7 @@ test(
       assert.match(response.headers.get("cache-control") ?? "", /no-store/);
 
       const body = await response.text();
-      assert.doesNotMatch(body, /Idee ambiziose|DIMANA —|Informativa privacy/);
+      assert.doesNotMatch(body, /Fatti|DIMANA|Informativa privacy/);
     }
   },
 );
@@ -57,11 +57,14 @@ test("renders the finished DIMANA homepage with canonical metadata", { skip: ski
   const html = await response.text();
   assert.match(
     html,
-    /<title>DIMANA — Siti web, gestionali e soluzioni informatiche<\/title>/i,
+    /<title>DIMANA: siti web, pubblicità con l’AI e soluzioni digitali<\/title>/i,
   );
-  assert.match(html, /Idee ambiziose\./);
-  assert.match(html, /Scopri lo studio/);
-  assert.doesNotMatch(html, /Pizza &amp; Co|href="#progetti"/);
+  assert.match(html, /<h1[^>]*>.*Fatti.*guardare\./);
+  assert.match(html, /Pubblicità con l’intelligenza artificiale/);
+  assert.match(html, /Più di 10 aziende/);
+  for (const site of ["Bagnomaria", "Pizza &amp; Co", "Officine Mandolfo", "AIMANA"]) {
+    assert.ok(html.includes(`>${site}</h3>`), `manca il sito ${site}`);
+  }
   assert.match(html, /href="\/privacy"/);
   assert.match(html, /href="\/cookie-policy"/);
   assert.match(
