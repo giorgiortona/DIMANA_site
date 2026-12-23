@@ -8,10 +8,12 @@ const PROBE = 44;
 
 export function SiteHeader() {
   const [tone, setTone] = useState<Tone>("paper");
+  const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDialogElement>(null);
 
-  // L'header non ha fondo: prende il colore giusto per la scena che ha sotto.
+  // Sulle scene l'header non ha fondo e prende il colore giusto; sulle sezioni
+  // di testo che scorrono ne riceve uno, per non accavallarsi alle parole.
   useEffect(() => {
     let frame = 0;
     const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-tone]"));
@@ -21,7 +23,9 @@ export function SiteHeader() {
         const { top, bottom } = section.getBoundingClientRect();
         return top <= PROBE && bottom > PROBE;
       });
-      if (under) setTone(under.dataset.tone as Tone);
+      if (!under) return;
+      setTone(under.dataset.tone as Tone);
+      setSolid(under.classList.contains("calm"));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(read);
@@ -48,7 +52,7 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="site-header" data-surface-text={tone}>
+    <header className="site-header" data-surface-text={tone} data-solid={solid}>
       <a href="#top" className="brand-mark" aria-label="DIMANA, torna all’inizio" />
       <nav className="desktop-nav" aria-label="Navigazione principale">
         {navItems.map((item) => (

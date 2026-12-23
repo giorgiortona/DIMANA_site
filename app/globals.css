@@ -163,6 +163,10 @@ button {
   transition: color 0.35s var(--ease);
 }
 
+.site-header[data-solid="true"] {
+  background: var(--paper);
+}
+
 .site-header > * {
   pointer-events: auto;
 }
